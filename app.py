@@ -1,0 +1,258 @@
+"""Aplikasi Web Dashboard & Login Flask untuk SofaScore Scraper (Mobile & Web, Pertandingan & Liga)."""
+
+from functools import wraps
+import io
+from flask import (
+    Flask,
+    Response,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+import pandas as pd
+
+from src.database import (
+    authenticate_user,
+    create_user,
+    delete_league,
+    delete_match,
+    get_all_leagues,
+    get_all_matches,
+    get_connection,
+    get_dashboard_summary,
+    get_league_detail,
+    get_match_detail,
+    init_db,
+    save_scraped_league,
+    save_scraped_match,
+)
+from src.scraper import SofaScoreMobileScraper, check_device_status
+from src.web_scraper import (
+    check_web_scraper_ready,
+    scrape_sofascore_league_web,
+    scrape_sofascore_web,
+)
+
+app = Flask(__name__)
+app.secret_key = "sofascore-mobile-scraper-secret-key-ubah-di-produksi"
+
+init_db()
+
+
+def login_required(view_func):
+    @wraps(view_func)
+    def wrapped(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Silakan login terlebih dahulu untuk mengakses dashboard.", "warning")
+            return redirect(url_for("login"))
+        return view_func(*args, **kwargs)
+
+    return wrapped
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if "user_id" in session:
+        return redirect(url_for("dashboard"))
+
+    if request.method == "POST":
+        username = request.form.get("username", "")
+        password = request.form.get("password", "")
+        user = authenticate_user(username, password)
+        if user:
+            session["user_id"] = user["id"]
+            session["username"] = user["username"]
+            session["full_name"] = user["full_name"]
+            flash(f"Selamat datang, {user['full_name']}!", "success")
+            return redirect(url_for("dashboard"))
+        flash("Username atau password salah.", "danger")
+
+    return render_template("login.html")
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if "user_id" in session:
+        return redirect(url_for("dashboard"))
+
+    if request.method == "POST":
+        username = request.form.get("username", "")
+        full_name = request.form.get("full_name", "")
+        password = request.form.get("password", "")
+        ok, msg = create_user(username, full_name, password)
+        flash(msg, "success" if ok else "danger")
+        if ok:
+            return redirect(url_for("login"))
+
+    return render_template("register.html")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("Anda berhasil logout.", "info")
+    return redirect(url_for("login"))
+
+
+@app.route("/")
+@login_required
+def dashboard():
+    summary = get_dashboard_summary()
+    leagues = get_all_leagues()
+    matches = get_all_matches()
+    device_status = check_device_status()
+    web_status = check_web_scraper_ready()
+    return render_template(
+        "dashboard.html",
+        summary=summary,
+        leagues=leagues,
+        matches=matches,
+        device_status=device_status,
+        web_status=web_status,
+    )
+
+
+@app.route("/scrape", methods=["POST"])
+@login_required
+def trigger_scrape():
+    mode = request.form.get("mode", "active_screen")
+    query = request.form.get("query", "").strip()
+    web_url = request.form.get("web_url", "").strip()
+    team_filter = request.form.get("team_filter", "").strip()
+    try:
+        match_limit = max(0, min(5, int(request.form.get("match_limit", "2"))))
+    except ValueError:
+        match_limit = 2
+
+    user_name = session.get("username", "admin")
+
+    try:
+        # --- Mode Scraping Level Liga (Gabungan Klasemen + Batch Detail Pertandingan) ---
+        if mode in {"mobile_league", "web_league"}:
+            if mode == "web_league":
+                if not web_url:
+                    flash("Masukkan URL halaman Liga SofaScore terlebih dahulu.", "warning")
+                    return redirect(url_for("dashboard"))
+                league_data = scrape_sofascore_league_web(
+                    web_url, match_limit=match_limit, team_filter=team_filter
+                )
+            else:
+                scraper = SofaScoreMobileScraper()
+                league_data = scraper.scrape_current_league(
+                    match_limit=match_limit, team_filter=team_filter
+                )
+
+            league_id, match_ids = save_scraped_league(league_data, scraped_by=user_name)
+            source_label = "Web" if mode == "web_league" else "Mobile"
+            flash(
+                f"Scraping Liga ({source_label}) berhasil! {league_data['league_name']} — "
+                f"{len(league_data['standings'])} tim klasemen, "
+                f"{len(league_data.get('top_players', []))} top statistik pemain, & "
+                f"{len(match_ids)} detail pertandingan berhasil disimpan.",
+                "success",
+            )
+            return redirect(url_for("league_detail", league_id=league_id))
+
+        # --- Mode Scraping Level Pertandingan Tunggal ---
+        if mode == "web_url":
+            if not web_url:
+                flash("Masukkan URL pertandingan SofaScore terlebih dahulu.", "warning")
+                return redirect(url_for("dashboard"))
+            data = scrape_sofascore_web(web_url)
+        else:
+            scraper = SofaScoreMobileScraper()
+            if mode == "search" and query:
+                data = scraper.open_sofascore_and_search(query)
+            else:
+                data = scraper.scrape_current_match()
+
+        match_id = save_scraped_match(data, scraped_by=user_name)
+        source_label = "Web" if data.get("source_mode") == "web_url" else "Mobile"
+        flash(
+            f"Scraping ({source_label}) berhasil! {data['home_team']} {data['home_score']} - "
+            f"{data['away_score']} {data['away_team']} "
+            f"({len(data['stats'])} statistik, {len(data['players'])} pemain).",
+            "success",
+        )
+        return redirect(url_for("match_detail", match_id=match_id))
+
+    except Exception as exc:
+        flash(f"Scraping gagal: {exc}", "danger")
+        return redirect(url_for("dashboard"))
+
+
+@app.route("/league/<int:league_id>")
+@login_required
+def league_detail(league_id: int):
+    detail = get_league_detail(league_id)
+    if not detail:
+        flash("Data liga tidak ditemukan.", "warning")
+        return redirect(url_for("dashboard"))
+    return render_template("league_detail.html", **detail)
+
+
+@app.route("/league/<int:league_id>/delete", methods=["POST"])
+@login_required
+def remove_league(league_id: int):
+    delete_league(league_id)
+    flash("Data liga berhasil dihapus.", "info")
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/match/<int:match_id>")
+@login_required
+def match_detail(match_id: int):
+    detail = get_match_detail(match_id)
+    if not detail:
+        flash("Data pertandingan tidak ditemukan.", "warning")
+        return redirect(url_for("dashboard"))
+    return render_template("match_detail.html", **detail)
+
+
+@app.route("/match/<int:match_id>/delete", methods=["POST"])
+@login_required
+def remove_match(match_id: int):
+    delete_match(match_id)
+    flash("Data pertandingan berhasil dihapus.", "info")
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/export/<table_name>")
+@login_required
+def export_csv(table_name: str):
+    allowed = {
+        "leagues",
+        "league_standings",
+        "league_top_players",
+        "matches",
+        "match_stats",
+        "player_stats",
+    }
+    if table_name not in allowed:
+        flash("Tabel export tidak valid.", "danger")
+        return redirect(url_for("dashboard"))
+
+    with get_connection() as conn:
+        df = pd.read_sql_query(f"SELECT * FROM {table_name}", conn)
+
+    buf = io.StringIO()
+    df.to_csv(buf, index=False)
+    return Response(
+        buf.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=sofascore_{table_name}.csv"},
+    )
+
+
+@app.route("/api/device-status")
+@login_required
+def api_device_status():
+    return jsonify(check_device_status())
+
+
+if __name__ == "__main__":
+    app.run(debug=True, host="127.0.0.1", port=5000)

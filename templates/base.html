@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SofaScore Analytics Scraper{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #f1f5f9;
+      --surface: #ffffff;
+      --border-soft: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --brand-primary: #2563eb;
+      --brand-dark: #0f172a;
+      --brand-navy: #1e293b;
+      --accent-emerald: #10b981;
+      --accent-rose: #e11d48;
+      --accent-amber: #f59e0b;
+    }
+
+    * { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sticky Glass Navbar */
+    .app-navbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.8rem 0;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+    .user-chip {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 0.3rem 0.85rem 0.3rem 0.4rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #3b82f6;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Modern Cards */
+    .modern-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 16px rgba(15, 23, 42, 0.03);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .kpi-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    /* Hero Banners */
+    .hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%);
+      top: -90px;
+      right: -70px;
+      pointer-events: none;
+    }
+
+    /* Live Pulse Dot */
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      position: relative;
+    }
+    .pulse-dot.online {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+    .pulse-dot.offline {
+      background: #94a3b8;
+    }
+    .pulse-dot.ready {
+      background: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+
+    /* Modern Tables */
+    .table-modern thead th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      background-color: #f8fafc;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 0.85rem 0.75rem;
+    }
+    .table-modern tbody td {
+      padding: 0.85rem 0.75rem;
+      border-color: #f1f5f9;
+      vertical-align: middle;
+    }
+    .table-modern tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    /* Form Controls */
+    .form-control, .form-select {
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.92rem;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .btn {
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .btn-brand {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border: none;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+    .btn-brand:hover {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* Rating Pill Colors (SofaScore style) */
+    .rating-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      padding: 0.3rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: inline-block;
+      min-width: 48px;
+      text-align: center;
+    }
+    .rating-elite { background: #0284c7; color: #fff; }
+    .rating-great { background: #10b981; color: #fff; }
+    .rating-good  { background: #84cc16; color: #0f172a; }
+    .rating-avg   { background: #f59e0b; color: #0f172a; }
+    .rating-low   { background: #ef4444; color: #fff; }
+
+    /* Alerts */
+    .modern-alert {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      font-size: 0.92rem;
+    }
+
+    /* Auth Page Background */
+    .auth-wrapper {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #1d4ed8 0%, #0f172a 55%, #020617 100%);
+    }
+
+    footer.app-footer {
+      margin-top: auto;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% if session.get('user_id') %}
+  <nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top mb-4">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{{ url_for('dashboard') }}">
+        <span class="brand-icon"><i class="bi bi-trophy-fill"></i></span>
+        <div class="lh-1">
+          <div class="fw-bold fs-6 text-white">SofaScore Scraper</div>
+          <div class="text-white-50" style="font-size: 0.7rem;">Mobile &amp; Web Analytics</div>
+        </div>
+      </a>
+      <div class="d-flex align-items-center gap-2 gap-md-3">
+        <span class="user-chip text-white small d-none d-sm-inline-flex">
+          <span class="user-avatar">{{ (session.get('full_name') or 'A')[0]|upper }}</span>
+          <span class="fw-medium">{{ session.get('full_name') }}</span>
+        </span>
+        <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-light px-3">
+          <i class="bi bi-box-arrow-right me-1"></i>Logout
+        </a>
+      </div>
+    </div>
+  </nav>
+  {% endif %}
+
+  <main class="{% block main_class %}container pb-5{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mb-3">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} modern-alert alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+            <i class="bi {% if category == 'success' %}bi-check-circle-fill{% elif category == 'danger' %}bi-exclamation-triangle-fill{% elif category == 'warning' %}bi-exclamation-circle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+            <div>{{ message }}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if session.get('user_id') %}
+  <footer class="app-footer py-3 border-top bg-white">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span><i class="bi bi-cpu me-1 text-primary"></i>SofaScore Hybrid Scraper &bull; Python + uiautomator2 + Playwright + Flask</span>
+      <span>SQLite Database &amp; Export CSV Ready</span>
+    </div>
+  </footer>
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

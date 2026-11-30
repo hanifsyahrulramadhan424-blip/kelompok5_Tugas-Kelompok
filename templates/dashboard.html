@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SofaScore Analytics Scraper{% endblock %}
+
+{% block content %}
+<!-- Status Perangkat & Engine -->
+<div class="modern-card p-3 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div class="d-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-light border">
+        <span class="pulse-dot {% if device_status.connected %}online{% else %}offline{% endif %}"></span>
+        <i class="bi bi-phone text-secondary"></i>
+        <span class="small fw-semibold">HP Android:</span>
+        {% if device_status.connected %}
+          <span class="badge rounded-pill text-bg-success">Terhubung</span>
+          <span class="text-muted small d-none d-md-inline">{{ device_status.model }} &bull; Android {{ device_status.android }}</span>
+        {% else %}
+          <span class="badge rounded-pill text-bg-secondary">Terputus</span>
+        {% endif %}
+      </div>
+
+      <div class="d-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-light border">
+        <span class="pulse-dot {% if web_status.ready %}ready{% else %}offline{% endif %}"></span>
+        <i class="bi bi-globe2 text-secondary"></i>
+        <span class="small fw-semibold">Web Engine:</span>
+        {% if web_status.ready %}
+          <span class="badge rounded-pill text-bg-primary">Playwright Siap</span>
+        {% else %}
+          <span class="badge rounded-pill text-bg-warning">Belum Terpasang</span>
+        {% endif %}
+      </div>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-secondary px-3">
+      <i class="bi bi-arrow-clockwise me-1"></i>Refresh Status
+    </a>
+  </div>
+</div>
+
+<!-- Kartu Ringkasan KPI -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="modern-card kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon" style="background: #fef3c7; color: #d97706;">
+        <i class="bi bi-trophy-fill"></i>
+      </div>
+      <div>
+        <div class="text-muted small fw-medium">Total Liga</div>
+        <div class="fs-3 fw-bold font-mono lh-1 mt-1">{{ summary.total_leagues }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="modern-card kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon" style="background: #dbeafe; color: #2563eb;">
+        <i class="bi bi-calendar2-event-fill"></i>
+      </div>
+      <div>
+        <div class="text-muted small fw-medium">Pertandingan</div>
+        <div class="fs-3 fw-bold font-mono lh-1 mt-1">{{ summary.total_matches }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="modern-card kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon" style="background: #d1fae5; color: #059669;">
+        <i class="bi bi-bar-chart-line-fill"></i>
+      </div>
+      <div>
+        <div class="text-muted small fw-medium">Variabel Statistik</div>
+        <div class="fs-3 fw-bold font-mono lh-1 mt-1">{{ summary.total_stats }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="modern-card kpi-card p-3 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon" style="background: #e0f2fe; color: #0284c7;">
+        <i class="bi bi-people-fill"></i>
+      </div>
+      <div>
+        <div class="text-muted small fw-medium">Pemain &amp; Rating</div>
+        <div class="fs-3 fw-bold font-mono lh-1 mt-1">{{ summary.total_players }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Studio Scraping (Mobile & Web) -->
+<div class="modern-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h5 class="fw-bold mb-1"><i class="bi bi-lightning-charge-fill text-primary me-1"></i>Scraping Studio</h5>
+      <p class="text-muted small mb-0">Ambil data Liga (Klasemen + Top 3 Pemain + Batch Laga) atau 1 Pertandingan dari Aplikasi Mobile maupun Website.</p>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('trigger_scrape') }}" id="scrapeForm">
+    <div class="row g-3 align-items-end">
+      <div class="col-lg-5">
+        <label class="form-label small fw-semibold text-secondary">Sumber &amp; Mode Scraping</label>
+        <select name="mode" id="modeSelect" class="form-select">
+          <optgroup label="Scraping Liga (Klasemen + Top Pemain + Batch Laga)">
+            <option value="mobile_league" selected>HP Android — Scraping Liga Aktif</option>
+            <option value="web_league">Website — Input URL Liga sofascore.com</option>
+          </optgroup>
+          <optgroup label="Scraping Pertandingan Tunggal">
+            <option value="active_screen">HP Android — Layar Pertandingan Aktif</option>
+            <option value="search">HP Android — Cari Otomatis di SofaScore</option>
+            <option value="web_url">Website — Input URL Pertandingan sofascore.com</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="col-lg-4" id="queryBox" style="display:none;">
+        <label class="form-label small fw-semibold text-secondary">Kata Kunci Pencarian di HP</label>
+        <input type="text" name="query" class="form-control" placeholder="Contoh: Arsenal, Real Madrid, Persib">
+      </div>
+
+      <div class="col-lg-4" id="webUrlBox" style="display:none;">
+        <label class="form-label small fw-semibold text-secondary" id="webUrlLabel">Alamat URL SofaScore</label>
+        <input type="url" name="web_url" id="webUrlInput" class="form-control" placeholder="https://www.sofascore.com/...">
+      </div>
+
+      <div class="col-md-6 col-lg-3" id="matchLimitBox">
+        <label class="form-label small fw-semibold text-secondary">Detail Laga Ikut Di-scrape</label>
+        <select name="match_limit" class="form-select">
+          <option value="0">0 (Klasemen &amp; Top Pemain saja)</option>
+          <option value="1">1 pertandingan detail</option>
+          <option value="2" selected>2 pertandingan detail</option>
+          <option value="3">3 pertandingan detail</option>
+          <option value="5">5 pertandingan detail</option>
+        </select>
+      </div>
+
+      <div class="col-md-6 col-lg-4" id="teamFilterBox">
+        <label class="form-label small fw-semibold text-secondary">Filter Nama Tim (Opsional)</label>
+        <input type="text" name="team_filter" class="form-control" placeholder="Kosongkan = laga FT teratas (mis. Man United)">
+      </div>
+
+      <div class="col-lg-3">
+        <button type="submit" class="btn btn-brand w-100 py-2" id="scrapeBtn">
+          <i class="bi bi-play-circle-fill me-1"></i>Mulai Scrape
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-3 p-3 rounded-3 bg-light border small text-secondary" id="modeHint"></div>
+  </form>
+</div>
+
+<!-- Riwayat Data Liga & Klasemen -->
+<div class="modern-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h5 class="fw-bold mb-0"><i class="bi bi-trophy text-warning me-2"></i>Riwayat Data Liga &amp; Klasemen</h5>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <input type="search" id="leagueSearch" class="form-control form-control-sm" style="width: 200px;" placeholder="Cari liga...">
+      <div class="btn-group btn-group-sm">
+        <a href="{{ url_for('export_csv', table_name='leagues') }}" class="btn btn-outline-success"><i class="bi bi-download me-1"></i>Liga</a>
+        <a href="{{ url_for('export_csv', table_name='league_standings') }}" class="btn btn-outline-success">Klasemen</a>
+        <a href="{{ url_for('export_csv', table_name='league_top_players') }}" class="btn btn-outline-success">Top Pemain</a>
+      </div>
+    </div>
+  </div>
+
+  {% if leagues %}
+  <div class="table-responsive">
+    <table class="table table-modern mb-0" id="leaguesTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Sumber</th>
+          <th>Nama Liga</th>
+          <th>Negara &amp; Musim</th>
+          <th class="text-center">Tim</th>
+          <th class="text-center">Top Pemain</th>
+          <th class="text-center">Laga</th>
+          <th>Waktu Scrape</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in leagues %}
+        <tr>
+          <td class="text-muted font-mono small">{{ l.id }}</td>
+          <td>
+            {% if l.source_mode == 'web_league' %}
+              <span class="badge rounded-pill text-bg-info"><i class="bi bi-globe2 me-1"></i>Web</span>
+            {% else %}
+              <span class="badge rounded-pill text-bg-success"><i class="bi bi-phone me-1"></i>Mobile</span>
+            {% endif %}
+          </td>
+          <td class="fw-bold">{{ l.league_name }}</td>
+          <td class="small text-muted">{{ l.country }} &bull; <span class="badge bg-light text-dark border">{{ l.season }}</span></td>
+          <td class="text-center"><span class="badge rounded-pill bg-primary-subtle text-primary font-mono">{{ l.teams_count }}</span></td>
+          <td class="text-center"><span class="badge rounded-pill bg-warning-subtle text-warning-emphasis font-mono">{{ l.top_players_count }}</span></td>
+          <td class="text-center"><span class="badge rounded-pill bg-secondary-subtle text-secondary font-mono">{{ l.matches_count }}</span></td>
+          <td class="small text-muted">{{ l.scraped_at }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('league_detail', league_id=l.id) }}" class="btn btn-sm btn-primary px-3">
+              <i class="bi bi-eye me-1"></i>Lihat Liga
+            </a>
+            <form method="post" action="{{ url_for('remove_league', league_id=l.id) }}" class="d-inline" onsubmit="return confirm('Hapus data liga dan klasemennya?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center text-muted py-4">
+    <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
+    <div class="small">Belum ada data liga. Buka halaman Liga di HP atau masukkan URL Liga di atas, lalu klik <strong>Mulai Scrape</strong>.</div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Riwayat Data Pertandingan Detail -->
+<div class="modern-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h5 class="fw-bold mb-0"><i class="bi bi-dribbble text-primary me-2"></i>Riwayat Pertandingan Detail</h5>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <input type="search" id="matchSearch" class="form-control form-control-sm" style="width: 200px;" placeholder="Cari tim / turnamen...">
+      <div class="btn-group btn-group-sm">
+        <a href="{{ url_for('export_csv', table_name='matches') }}" class="btn btn-outline-success"><i class="bi bi-download me-1"></i>Matches</a>
+        <a href="{{ url_for('export_csv', table_name='match_stats') }}" class="btn btn-outline-success">Stats</a>
+        <a href="{{ url_for('export_csv', table_name='player_stats') }}" class="btn btn-outline-success">Players</a>
+      </div>
+    </div>
+  </div>
+
+  {% if matches %}
+  <div class="table-responsive">
+    <table class="table table-modern mb-0" id="matchesTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Sumber</th>
+          <th>Turnamen</th>
+          <th>Pertandingan</th>
+          <th class="text-center">Skor</th>
+          <th class="text-center">Statistik</th>
+          <th class="text-center">Pemain</th>
+          <th>Waktu Scrape</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in matches %}
+        <tr>
+          <td class="text-muted font-mono small">{{ m.id }}</td>
+          <td>
+            {% if 'web' in m.source_mode %}
+              <span class="badge rounded-pill text-bg-info"><i class="bi bi-globe2 me-1"></i>Web</span>
+            {% else %}
+              <span class="badge rounded-pill text-bg-success"><i class="bi bi-phone me-1"></i>Mobile</span>
+            {% endif %}
+          </td>
+          <td><span class="badge bg-light text-dark border">{{ m.tournament }}</span></td>
+          <td class="fw-semibold">{{ m.home_team }} <span class="text-muted fw-normal">vs</span> {{ m.away_team }}</td>
+          <td class="text-center"><span class="badge bg-dark font-mono fs-6">{{ m.home_score }} - {{ m.away_score }}</span></td>
+          <td class="text-center"><span class="badge rounded-pill bg-success-subtle text-success font-mono">{{ m.stats_count }}</span></td>
+          <td class="text-center"><span class="badge rounded-pill bg-info-subtle text-info-emphasis font-mono">{{ m.players_count }}</span></td>
+          <td class="small text-muted">{{ m.scraped_at }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('match_detail', match_id=m.id) }}" class="btn btn-sm btn-outline-primary px-3">
+              <i class="bi bi-bar-chart me-1"></i>Detail
+            </a>
+            <form method="post" action="{{ url_for('remove_match', match_id=m.id) }}" class="d-inline" onsubmit="return confirm('Hapus data pertandingan ini?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center text-muted py-4">
+    <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
+    <div class="small">Belum ada data pertandingan detail.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const modeSelect = document.getElementById('modeSelect');
+  const queryBox = document.getElementById('queryBox');
+  const webUrlBox = document.getElementById('webUrlBox');
+  const webUrlLabel = document.getElementById('webUrlLabel');
+  const webUrlInput = document.getElementById('webUrlInput');
+  const matchLimitBox = document.getElementById('matchLimitBox');
+  const teamFilterBox = document.getElementById('teamFilterBox');
+  const modeHint = document.getElementById('modeHint');
+  const scrapeForm = document.getElementById('scrapeForm');
+  const scrapeBtn = document.getElementById('scrapeBtn');
+
+  function updateModeUI() {
+    const val = modeSelect.value;
+    const isWeb = val === 'web_url' || val === 'web_league';
+    const isLeague = val === 'mobile_league' || val === 'web_league';
+
+    queryBox.style.display = val === 'search' ? 'block' : 'none';
+    webUrlBox.style.display = isWeb ? 'block' : 'none';
+    matchLimitBox.style.display = isLeague ? 'block' : 'none';
+    teamFilterBox.style.display = isLeague ? 'block' : 'none';
+    webUrlInput.required = isWeb;
+
+    if (val === 'mobile_league') {
+      modeHint.innerHTML = '<i class="bi bi-info-circle text-primary me-1"></i><strong>Mode Liga HP Android:</strong> Buka halaman Liga (misal <em>Premier League</em> / <em>LaLiga</em>) di HP Anda. Python otomatis mengekstrak <strong>Tabel Klasemen</strong>, <strong>Pemain Terbaik Musim Ini + 4 Kategori Top 3</strong>, dan <strong>Detail Pertandingan</strong> sekaligus.';
+    } else if (val === 'web_league') {
+      webUrlLabel.innerText = 'URL Halaman Liga SofaScore';
+      webUrlInput.placeholder = 'https://www.sofascore.com/football/tournament/spain/laliga/8#id:...';
+      modeHint.innerHTML = '<i class="bi bi-info-circle text-primary me-1"></i><strong>Mode Liga Website:</strong> Tempel URL halaman turnamen/liga dari <code>sofascore.com</code>. Browser Chrome/Edge akan mengambil <strong>Tabel Klasemen</strong>, <strong>Top Pemain</strong>, dan detail pertandingan.';
+    } else if (val === 'web_url') {
+      webUrlLabel.innerText = 'URL Halaman Pertandingan SofaScore';
+      webUrlInput.placeholder = 'https://www.sofascore.com/football/match/...#id:...';
+      modeHint.innerHTML = '<i class="bi bi-info-circle text-primary me-1"></i><strong>Mode Pertandingan Website:</strong> Tempel URL 1 halaman pertandingan dari <code>sofascore.com</code> untuk mengambil Skor, Statistik, dan Lineup/Rating.';
+    } else if (val === 'search') {
+      modeHint.innerHTML = '<i class="bi bi-info-circle text-primary me-1"></i><strong>Mode HP Android (Cari Otomatis):</strong> Python membuka SofaScore di HP, mengetik kata kunci pencarian tim/laga, lalu mengekstrak statistik &amp; pemain.';
+    } else {
+      modeHint.innerHTML = '<i class="bi bi-info-circle text-primary me-1"></i><strong>Mode Pertandingan HP Android:</strong> Buka 1 halaman pertandingan selesai (FT) di aplikasi SofaScore HP Anda, lalu klik <strong>Mulai Scrape</strong>.';
+    }
+  }
+
+  modeSelect.addEventListener('change', updateModeUI);
+  updateModeUI();
+
+  scrapeForm.addEventListener('submit', () => {
+    scrapeBtn.disabled = true;
+    scrapeBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sedang Scraping...';
+  });
+
+  // Pencarian cepat pada tabel Liga & Pertandingan
+  function attachTableFilter(inputId, tableId) {
+    const input = document.getElementById(inputId);
+    const table = document.getElementById(tableId);
+    if (!input || !table) return;
+    input.addEventListener('input', () => {
+      const q = input.value.toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  }
+  attachTableFilter('leagueSearch', 'leaguesTable');
+  attachTableFilter('matchSearch', 'matchesTable');
+</script>
+{% endblock %}
