@@ -35,10 +35,21 @@ _HOSTNAME = socket.gethostname()
 _MUTEX_HANDLE = None
 
 
+<<<<<<< HEAD
 def get_log_path() -> Path:
     log_dir = REPO_DIR / "debug_dumps"
     log_dir.mkdir(parents=True, exist_ok=True)
     return log_dir / "auto_sync.log"
+=======
+def run_git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", *args],
+        cwd=REPO_DIR,
+        capture_output=True,
+        text=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+>>>>>>> f5562a7 (Auto-sync (2026-12-05 19:52:34))
 
 
 LOG_FILE = get_log_path()
