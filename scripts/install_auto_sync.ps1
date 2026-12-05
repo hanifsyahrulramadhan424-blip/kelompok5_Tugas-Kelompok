@@ -1,6 +1,6 @@
 param(
     [switch]$Uninstall,
-    [int]$IntervalSeconds = 10
+    [int]$IntervalSeconds = 5
 )
 
 $ErrorActionPreference = "Stop"
