@@ -5,7 +5,7 @@ Fitur:
 - Menarik (pull) update terbaru dari GitHub secara berkala maupun sebelum push.
 - Aman untuk dijalankan di background lewat Windows Task Scheduler (`pythonw.exe`)
   tanpa memunculkan jendela terminal yang berkedip.
-- Log tersimpan di `%LOCALAPPDATA%\\kelompok5_auto_sync.log` agar tidak memicu commit berulang.
+- Log tersimpan di `debug_dumps\\auto_sync.log` (diabaikan oleh `.gitignore`) agar tidak memicu commit berulang.
 
 Cara menjalankan manual:
     .\\.venv\\Scripts\\python.exe scripts\\auto_sync_github.py
@@ -36,8 +36,9 @@ _MUTEX_HANDLE = None
 
 
 def get_log_path() -> Path:
-    base = Path(os.environ.get("LOCALAPPDATA", Path.home()))
-    return base / "kelompok5_auto_sync.log"
+    log_dir = REPO_DIR / "debug_dumps"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    return log_dir / "auto_sync.log"
 
 
 LOG_FILE = get_log_path()

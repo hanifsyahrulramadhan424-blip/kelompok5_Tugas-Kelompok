@@ -72,4 +72,4 @@ $TaskInfo = Get-ScheduledTask -TaskName $TaskName
 Write-Host "Task '$TaskName' berhasil dipasang dan dijalankan! Status: $($TaskInfo.State)"
 Write-Host "Executable : $PythonExe"
 Write-Host "Script     : $ScriptPath"
-Write-Host "Log file   : $env:LOCALAPPDATA\kelompok5_auto_sync.log"
+Write-Host "Log file   : $(Join-Path $RepoDir 'debug_dumps\auto_sync.log')"
