@@ -3,88 +3,121 @@
 
 {% block extra_css %}
 <style>
+  .status-bar-card {
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+  }
+  .status-pill {
+    background: #f8faff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 999px;
+    padding: 0.48rem 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .kpi-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .kpi-value {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--text-main);
+  }
   .scraping-studio-card {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0284c7 100%);
+    background: linear-gradient(135deg, #090e1a 0%, #141f3d 48%, #374df5 100%);
     color: #fff;
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 22px 48px -14px rgba(17, 25, 44, 0.34);
     position: relative;
     overflow: hidden;
   }
   .scraping-studio-card::before {
     content: "";
     position: absolute;
-    width: 300px;
-    height: 300px;
-    background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, transparent 70%);
-    top: -110px;
-    right: -60px;
+    width: 340px;
+    height: 340px;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, transparent 70%);
+    top: -130px;
+    right: -70px;
     pointer-events: none;
   }
   .scraping-studio-card::after {
     content: "";
     position: absolute;
-    width: 240px;
-    height: 240px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, transparent 70%);
-    bottom: -100px;
-    left: -50px;
+    width: 260px;
+    height: 260px;
+    background: radial-gradient(circle, rgba(55, 77, 245, 0.34) 0%, transparent 70%);
+    bottom: -110px;
+    left: -60px;
     pointer-events: none;
   }
   .studio-icon-badge {
-    width: 46px;
-    height: 46px;
-    border-radius: 13px;
-    background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #374df5 0%, #06b6d4 100%);
     color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 1.35rem;
-    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+    box-shadow: 0 10px 24px rgba(55, 77, 245, 0.45);
     flex-shrink: 0;
   }
   .studio-glass-panel {
-    background: rgba(255, 255, 255, 0.11);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
   }
   .scraping-studio-card .form-label {
-    color: #e0f2fe !important;
+    color: rgba(226, 232, 240, 0.92) !important;
+    font-size: 0.78rem !important;
+    letter-spacing: 0.02em;
   }
   .scraping-studio-card .form-control,
   .scraping-studio-card .form-select {
-    background-color: rgba(255, 255, 255, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    color: #0f172a;
+    background-color: rgba(255, 255, 255, 0.97);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    color: #0b1120;
+    border-radius: 14px;
   }
   .scraping-studio-card .form-control:focus,
   .scraping-studio-card .form-select:focus {
     background-color: #ffffff;
     border-color: #38bdf8;
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.3);
   }
   .btn-studio-scrape {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     border: none;
     color: #fff;
     font-weight: 700;
-    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    border-radius: 14px;
+    box-shadow: 0 10px 22px -4px rgba(16, 185, 129, 0.48);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
   .btn-studio-scrape:hover {
     background: linear-gradient(135deg, #059669 0%, #047857 100%);
     color: #fff;
-    transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -4px rgba(16, 185, 129, 0.56);
   }
   .studio-hint-box {
-    background: rgba(15, 23, 42, 0.32);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #e2e8f0;
-    border-radius: 12px;
+    background: rgba(9, 14, 26, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    border-radius: 16px;
   }
   .studio-hint-box strong {
     color: #ffffff;
@@ -92,15 +125,29 @@
   .studio-hint-box code {
     color: #7dd3fc;
   }
+  .section-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+  }
+  .search-pill-input {
+    border-radius: 999px !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
 </style>
 {% endblock %}
 
 {% block content %}
 <!-- Status Perangkat & Engine -->
-<div class="modern-card p-3 mb-4">
+<div class="modern-card status-bar-card p-3 mb-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-    <div class="d-flex flex-wrap align-items-center gap-3">
-      <div class="d-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-light border">
+    <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3">
+      <div class="status-pill">
         <span class="pulse-dot {% if device_status.connected %}online{% else %}offline{% endif %}"></span>
         <i class="bi bi-phone text-secondary"></i>
         <span class="small fw-semibold">HP Android:</span>
@@ -112,18 +159,18 @@
         {% endif %}
       </div>
 
-      <div class="d-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-light border">
+      <div class="status-pill">
         <span class="pulse-dot {% if web_status.ready %}ready{% else %}offline{% endif %}"></span>
         <i class="bi bi-globe2 text-secondary"></i>
         <span class="small fw-semibold">Web Engine:</span>
         {% if web_status.ready %}
-          <span class="badge rounded-pill text-bg-primary">Playwright Siap</span>
+          <span class="badge rounded-pill" style="background: var(--brand-primary); color: #fff;">Playwright Siap</span>
         {% else %}
           <span class="badge rounded-pill text-bg-warning">Belum Terpasang</span>
         {% endif %}
       </div>
     </div>
-    <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-secondary px-3">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
       <i class="bi bi-arrow-clockwise me-1"></i>Refresh Status
     </a>
   </div>
@@ -132,46 +179,46 @@
 <!-- Kartu Ringkasan KPI -->
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg-3">
-    <div class="modern-card kpi-card p-3 h-100 d-flex align-items-center gap-3">
-      <div class="kpi-icon" style="background: #fef3c7; color: #d97706;">
+    <div class="modern-card kpi-card p-3 p-md-4 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon" style="background: linear-gradient(135deg, #fef3c7, #fde68a); color: #b45309;">
         <i class="bi bi-trophy-fill"></i>
       </div>
       <div>
-        <div class="text-muted small fw-medium">Total Liga</div>
-        <div class="fs-3 fw-bold font-mono lh-1 mt-1">{{ summary.total_leagues }}</div>
+        <div class="kpi-label">Total Liga</div>
+        <div class="kpi-value mt-1">{{ summary.total_leagues }}</div>
       </div>
     </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="modern-card kpi-card p-3 h-100 d-flex align-items-center gap-3">
-      <div class="kpi-icon" style="background: #dbeafe; color: #2563eb;">
+    <div class="modern-card kpi-card p-3 p-md-4 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon" style="background: linear-gradient(135deg, #e0e7ff, #c7d2fe); color: #374df5;">
         <i class="bi bi-calendar2-event-fill"></i>
       </div>
       <div>
-        <div class="text-muted small fw-medium">Pertandingan</div>
-        <div class="fs-3 fw-bold font-mono lh-1 mt-1">{{ summary.total_matches }}</div>
+        <div class="kpi-label">Pertandingan</div>
+        <div class="kpi-value mt-1">{{ summary.total_matches }}</div>
       </div>
     </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="modern-card kpi-card p-3 h-100 d-flex align-items-center gap-3">
-      <div class="kpi-icon" style="background: #d1fae5; color: #059669;">
+    <div class="modern-card kpi-card p-3 p-md-4 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon" style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #047857;">
         <i class="bi bi-bar-chart-line-fill"></i>
       </div>
       <div>
-        <div class="text-muted small fw-medium">Variabel Statistik</div>
-        <div class="fs-3 fw-bold font-mono lh-1 mt-1">{{ summary.total_stats }}</div>
+        <div class="kpi-label">Variabel Statistik</div>
+        <div class="kpi-value mt-1">{{ summary.total_stats }}</div>
       </div>
     </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="modern-card kpi-card p-3 h-100 d-flex align-items-center gap-3">
-      <div class="kpi-icon" style="background: #e0f2fe; color: #0284c7;">
+    <div class="modern-card kpi-card p-3 p-md-4 h-100 d-flex align-items-center gap-3">
+      <div class="kpi-icon" style="background: linear-gradient(135deg, #cffafe, #a5f3fc); color: #0e7490;">
         <i class="bi bi-people-fill"></i>
       </div>
       <div>
-        <div class="text-muted small fw-medium">Pemain &amp; Rating</div>
-        <div class="fs-3 fw-bold font-mono lh-1 mt-1">{{ summary.total_players }}</div>
+        <div class="kpi-label">Pemain &amp; Rating</div>
+        <div class="kpi-value mt-1">{{ summary.total_players }}</div>
       </div>
     </div>
   </div>
@@ -191,10 +238,10 @@
         </div>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <span class="badge rounded-pill text-bg-success px-3 py-2">
+        <span class="badge rounded-pill px-3 py-2" style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7;">
           <i class="bi bi-phone me-1"></i>Mobile Android
         </span>
-        <span class="badge rounded-pill text-bg-info px-3 py-2">
+        <span class="badge rounded-pill px-3 py-2" style="background: rgba(6, 182, 212, 0.2); border: 1px solid rgba(6, 182, 212, 0.45); color: #67e8f9;">
           <i class="bi bi-globe2 me-1"></i>Website URL
         </span>
       </div>
@@ -204,7 +251,7 @@
       <form method="post" action="{{ url_for('trigger_scrape') }}" id="scrapeForm">
         <div class="row g-3 align-items-end">
           <div class="col-lg-5">
-            <label class="form-label small fw-semibold">Sumber &amp; Mode Scraping</label>
+            <label class="form-label fw-semibold">Sumber &amp; Mode Scraping</label>
             <select name="mode" id="modeSelect" class="form-select">
               <optgroup label="Scraping Liga (Klasemen + Top Pemain + Batch Laga)">
                 <option value="mobile_league" selected>HP Android — Scraping Liga Aktif</option>
@@ -219,17 +266,17 @@
           </div>
 
           <div class="col-lg-4" id="queryBox" style="display:none;">
-            <label class="form-label small fw-semibold">Kata Kunci Pencarian di HP</label>
+            <label class="form-label fw-semibold">Kata Kunci Pencarian di HP</label>
             <input type="text" name="query" class="form-control" placeholder="Contoh: Arsenal, Real Madrid, Persib">
           </div>
 
           <div class="col-lg-4" id="webUrlBox" style="display:none;">
-            <label class="form-label small fw-semibold" id="webUrlLabel">Alamat URL SofaScore</label>
+            <label class="form-label fw-semibold" id="webUrlLabel">Alamat URL SofaScore</label>
             <input type="url" name="web_url" id="webUrlInput" class="form-control" placeholder="https://www.sofascore.com/...">
           </div>
 
           <div class="col-md-6 col-lg-3" id="matchLimitBox">
-            <label class="form-label small fw-semibold">Detail Laga Ikut Di-scrape</label>
+            <label class="form-label fw-semibold">Detail Laga Ikut Di-scrape</label>
             <select name="match_limit" class="form-select">
               <option value="0">0 (Klasemen &amp; Top Pemain saja)</option>
               <option value="1">1 pertandingan detail</option>
@@ -240,7 +287,7 @@
           </div>
 
           <div class="col-md-6 col-lg-4" id="teamFilterBox">
-            <label class="form-label small fw-semibold">Filter Nama Tim (Opsional)</label>
+            <label class="form-label fw-semibold">Filter Nama Tim (Opsional)</label>
             <input type="text" name="team_filter" class="form-control" placeholder="Kosongkan = laga FT teratas (mis. Man United)">
           </div>
 
@@ -260,11 +307,14 @@
 <!-- Riwayat Data Liga & Klasemen -->
 <div class="modern-card p-4 mb-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <div>
-      <h5 class="fw-bold mb-0"><i class="bi bi-trophy text-warning me-2"></i>Riwayat Data Liga &amp; Klasemen</h5>
+    <div class="d-flex align-items-center gap-2">
+      <span class="section-icon" style="background: #fef3c7; color: #d97706;">
+        <i class="bi bi-trophy-fill"></i>
+      </span>
+      <h5 class="fw-bold mb-0">Riwayat Data Liga &amp; Klasemen</h5>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
-      <input type="search" id="leagueSearch" class="form-control form-control-sm" style="width: 200px;" placeholder="Cari liga...">
+      <input type="search" id="leagueSearch" class="form-control form-control-sm search-pill-input" style="width: 210px;" placeholder="Cari liga...">
       <div class="btn-group btn-group-sm">
         <a href="{{ url_for('export_csv', table_name='leagues') }}" class="btn btn-outline-success"><i class="bi bi-download me-1"></i>Liga</a>
         <a href="{{ url_for('export_csv', table_name='league_standings') }}" class="btn btn-outline-success">Klasemen</a>
@@ -301,17 +351,17 @@
             {% endif %}
           </td>
           <td class="fw-bold">{{ l.league_name }}</td>
-          <td class="small text-muted">{{ l.country }} &bull; <span class="badge bg-light text-dark border">{{ l.season }}</span></td>
+          <td class="small text-muted">{{ l.country }} &bull; <span class="badge rounded-pill bg-light text-dark border">{{ l.season }}</span></td>
           <td class="text-center"><span class="badge rounded-pill bg-primary-subtle text-primary font-mono">{{ l.teams_count }}</span></td>
           <td class="text-center"><span class="badge rounded-pill bg-warning-subtle text-warning-emphasis font-mono">{{ l.top_players_count }}</span></td>
           <td class="text-center"><span class="badge rounded-pill bg-secondary-subtle text-secondary font-mono">{{ l.matches_count }}</span></td>
           <td class="small text-muted">{{ l.scraped_at }}</td>
           <td class="text-end text-nowrap">
-            <a href="{{ url_for('league_detail', league_id=l.id) }}" class="btn btn-sm btn-primary px-3">
+            <a href="{{ url_for('league_detail', league_id=l.id) }}" class="btn btn-sm btn-primary rounded-pill px-3">
               <i class="bi bi-eye me-1"></i>Lihat Liga
             </a>
             <form method="post" action="{{ url_for('remove_league', league_id=l.id) }}" class="d-inline" onsubmit="return confirm('Hapus data liga dan klasemennya?');">
-              <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Hapus"><i class="bi bi-trash"></i></button>
             </form>
           </td>
         </tr>
@@ -330,11 +380,14 @@
 <!-- Riwayat Data Pertandingan Detail -->
 <div class="modern-card p-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <div>
-      <h5 class="fw-bold mb-0"><i class="bi bi-dribbble text-primary me-2"></i>Riwayat Pertandingan Detail</h5>
+    <div class="d-flex align-items-center gap-2">
+      <span class="section-icon" style="background: #e0e7ff; color: #374df5;">
+        <i class="bi bi-dribbble"></i>
+      </span>
+      <h5 class="fw-bold mb-0">Riwayat Pertandingan Detail</h5>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
-      <input type="search" id="matchSearch" class="form-control form-control-sm" style="width: 200px;" placeholder="Cari tim / turnamen...">
+      <input type="search" id="matchSearch" class="form-control form-control-sm search-pill-input" style="width: 210px;" placeholder="Cari tim / turnamen...">
       <div class="btn-group btn-group-sm">
         <a href="{{ url_for('export_csv', table_name='matches') }}" class="btn btn-outline-success"><i class="bi bi-download me-1"></i>Matches</a>
         <a href="{{ url_for('export_csv', table_name='match_stats') }}" class="btn btn-outline-success">Stats</a>
@@ -370,18 +423,18 @@
               <span class="badge rounded-pill text-bg-success"><i class="bi bi-phone me-1"></i>Mobile</span>
             {% endif %}
           </td>
-          <td><span class="badge bg-light text-dark border">{{ m.tournament }}</span></td>
+          <td><span class="badge rounded-pill bg-light text-dark border">{{ m.tournament }}</span></td>
           <td class="fw-semibold">{{ m.home_team }} <span class="text-muted fw-normal">vs</span> {{ m.away_team }}</td>
-          <td class="text-center"><span class="badge bg-dark font-mono fs-6">{{ m.home_score }} - {{ m.away_score }}</span></td>
+          <td class="text-center"><span class="badge rounded-pill bg-dark font-mono fs-6 px-3">{{ m.home_score }} - {{ m.away_score }}</span></td>
           <td class="text-center"><span class="badge rounded-pill bg-success-subtle text-success font-mono">{{ m.stats_count }}</span></td>
           <td class="text-center"><span class="badge rounded-pill bg-info-subtle text-info-emphasis font-mono">{{ m.players_count }}</span></td>
           <td class="small text-muted">{{ m.scraped_at }}</td>
           <td class="text-end text-nowrap">
-            <a href="{{ url_for('match_detail', match_id=m.id) }}" class="btn btn-sm btn-outline-primary px-3">
+            <a href="{{ url_for('match_detail', match_id=m.id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
               <i class="bi bi-bar-chart me-1"></i>Detail
             </a>
             <form method="post" action="{{ url_for('remove_match', match_id=m.id) }}" class="d-inline" onsubmit="return confirm('Hapus data pertandingan ini?');">
-              <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Hapus"><i class="bi bi-trash"></i></button>
             </form>
           </td>
         </tr>
