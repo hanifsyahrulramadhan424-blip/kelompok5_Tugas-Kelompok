@@ -1,4 +1,4 @@
-"""Auto-sync perubahan folder proyek ke GitHub secara otomatis tanpa pop-up.
+r"""Auto-sync perubahan folder proyek ke GitHub secara otomatis tanpa pop-up.
 
 Cara menjalankan (background tanpa jendela):
     .\.venv\Scripts\pythonw.exe scripts\auto_sync_github.py
@@ -58,6 +58,8 @@ def sync_once() -> None:
         return
 
     if not status.stdout.strip():
+        # Tetap tarik update terbaru dari anggota lain secara diam-diam
+        run_git("-c", "core.editor=true", "pull", "--rebase", "origin", "main")
         return
 
     log("Perubahan terdeteksi, sinkronisasi ke GitHub...")
