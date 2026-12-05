@@ -1,6 +1,100 @@
 {% extends "base.html" %}
 {% block title %}Dashboard — SofaScore Analytics Scraper{% endblock %}
 
+{% block extra_css %}
+<style>
+  .scraping-studio-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0284c7 100%);
+    color: #fff;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .scraping-studio-card::before {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, transparent 70%);
+    top: -110px;
+    right: -60px;
+    pointer-events: none;
+  }
+  .scraping-studio-card::after {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, transparent 70%);
+    bottom: -100px;
+    left: -50px;
+    pointer-events: none;
+  }
+  .studio-icon-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+    flex-shrink: 0;
+  }
+  .studio-glass-panel {
+    background: rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+  }
+  .scraping-studio-card .form-label {
+    color: #e0f2fe !important;
+  }
+  .scraping-studio-card .form-control,
+  .scraping-studio-card .form-select {
+    background-color: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #0f172a;
+  }
+  .scraping-studio-card .form-control:focus,
+  .scraping-studio-card .form-select:focus {
+    background-color: #ffffff;
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+  }
+  .btn-studio-scrape {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .btn-studio-scrape:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.5);
+  }
+  .studio-hint-box {
+    background: rgba(15, 23, 42, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
+    border-radius: 12px;
+  }
+  .studio-hint-box strong {
+    color: #ffffff;
+  }
+  .studio-hint-box code {
+    color: #7dd3fc;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <!-- Status Perangkat & Engine -->
 <div class="modern-card p-3 mb-4">
@@ -84,66 +178,83 @@
 </div>
 
 <!-- Studio Scraping (Mobile & Web) -->
-<div class="modern-card p-4 mb-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <div>
-      <h5 class="fw-bold mb-1"><i class="bi bi-lightning-charge-fill text-primary me-1"></i>Scraping Studio</h5>
-      <p class="text-muted small mb-0">Ambil data Liga (Klasemen + Top 3 Pemain + Batch Laga) atau 1 Pertandingan dari Aplikasi Mobile maupun Website.</p>
+<div class="scraping-studio-card p-4 p-md-4 mb-4">
+  <div class="position-relative" style="z-index: 1;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <span class="studio-icon-badge">
+          <i class="bi bi-lightning-charge-fill"></i>
+        </span>
+        <div>
+          <h5 class="fw-bold mb-1 text-white">Scraping Studio</h5>
+          <p class="text-white-50 small mb-0">Ambil data Liga (Klasemen + Top 3 Pemain + Batch Laga) atau 1 Pertandingan dari Aplikasi Mobile maupun Website.</p>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge rounded-pill text-bg-success px-3 py-2">
+          <i class="bi bi-phone me-1"></i>Mobile Android
+        </span>
+        <span class="badge rounded-pill text-bg-info px-3 py-2">
+          <i class="bi bi-globe2 me-1"></i>Website URL
+        </span>
+      </div>
+    </div>
+
+    <div class="studio-glass-panel p-3 p-md-4">
+      <form method="post" action="{{ url_for('trigger_scrape') }}" id="scrapeForm">
+        <div class="row g-3 align-items-end">
+          <div class="col-lg-5">
+            <label class="form-label small fw-semibold">Sumber &amp; Mode Scraping</label>
+            <select name="mode" id="modeSelect" class="form-select">
+              <optgroup label="Scraping Liga (Klasemen + Top Pemain + Batch Laga)">
+                <option value="mobile_league" selected>HP Android — Scraping Liga Aktif</option>
+                <option value="web_league">Website — Input URL Liga sofascore.com</option>
+              </optgroup>
+              <optgroup label="Scraping Pertandingan Tunggal">
+                <option value="active_screen">HP Android — Layar Pertandingan Aktif</option>
+                <option value="search">HP Android — Cari Otomatis di SofaScore</option>
+                <option value="web_url">Website — Input URL Pertandingan sofascore.com</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="col-lg-4" id="queryBox" style="display:none;">
+            <label class="form-label small fw-semibold">Kata Kunci Pencarian di HP</label>
+            <input type="text" name="query" class="form-control" placeholder="Contoh: Arsenal, Real Madrid, Persib">
+          </div>
+
+          <div class="col-lg-4" id="webUrlBox" style="display:none;">
+            <label class="form-label small fw-semibold" id="webUrlLabel">Alamat URL SofaScore</label>
+            <input type="url" name="web_url" id="webUrlInput" class="form-control" placeholder="https://www.sofascore.com/...">
+          </div>
+
+          <div class="col-md-6 col-lg-3" id="matchLimitBox">
+            <label class="form-label small fw-semibold">Detail Laga Ikut Di-scrape</label>
+            <select name="match_limit" class="form-select">
+              <option value="0">0 (Klasemen &amp; Top Pemain saja)</option>
+              <option value="1">1 pertandingan detail</option>
+              <option value="2" selected>2 pertandingan detail</option>
+              <option value="3">3 pertandingan detail</option>
+              <option value="5">5 pertandingan detail</option>
+            </select>
+          </div>
+
+          <div class="col-md-6 col-lg-4" id="teamFilterBox">
+            <label class="form-label small fw-semibold">Filter Nama Tim (Opsional)</label>
+            <input type="text" name="team_filter" class="form-control" placeholder="Kosongkan = laga FT teratas (mis. Man United)">
+          </div>
+
+          <div class="col-lg-3">
+            <button type="submit" class="btn btn-studio-scrape w-100 py-2" id="scrapeBtn">
+              <i class="bi bi-play-circle-fill me-1"></i>Mulai Scrape
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 p-3 studio-hint-box small" id="modeHint"></div>
+      </form>
     </div>
   </div>
-
-  <form method="post" action="{{ url_for('trigger_scrape') }}" id="scrapeForm">
-    <div class="row g-3 align-items-end">
-      <div class="col-lg-5">
-        <label class="form-label small fw-semibold text-secondary">Sumber &amp; Mode Scraping</label>
-        <select name="mode" id="modeSelect" class="form-select">
-          <optgroup label="Scraping Liga (Klasemen + Top Pemain + Batch Laga)">
-            <option value="mobile_league" selected>HP Android — Scraping Liga Aktif</option>
-            <option value="web_league">Website — Input URL Liga sofascore.com</option>
-          </optgroup>
-          <optgroup label="Scraping Pertandingan Tunggal">
-            <option value="active_screen">HP Android — Layar Pertandingan Aktif</option>
-            <option value="search">HP Android — Cari Otomatis di SofaScore</option>
-            <option value="web_url">Website — Input URL Pertandingan sofascore.com</option>
-          </optgroup>
-        </select>
-      </div>
-
-      <div class="col-lg-4" id="queryBox" style="display:none;">
-        <label class="form-label small fw-semibold text-secondary">Kata Kunci Pencarian di HP</label>
-        <input type="text" name="query" class="form-control" placeholder="Contoh: Arsenal, Real Madrid, Persib">
-      </div>
-
-      <div class="col-lg-4" id="webUrlBox" style="display:none;">
-        <label class="form-label small fw-semibold text-secondary" id="webUrlLabel">Alamat URL SofaScore</label>
-        <input type="url" name="web_url" id="webUrlInput" class="form-control" placeholder="https://www.sofascore.com/...">
-      </div>
-
-      <div class="col-md-6 col-lg-3" id="matchLimitBox">
-        <label class="form-label small fw-semibold text-secondary">Detail Laga Ikut Di-scrape</label>
-        <select name="match_limit" class="form-select">
-          <option value="0">0 (Klasemen &amp; Top Pemain saja)</option>
-          <option value="1">1 pertandingan detail</option>
-          <option value="2" selected>2 pertandingan detail</option>
-          <option value="3">3 pertandingan detail</option>
-          <option value="5">5 pertandingan detail</option>
-        </select>
-      </div>
-
-      <div class="col-md-6 col-lg-4" id="teamFilterBox">
-        <label class="form-label small fw-semibold text-secondary">Filter Nama Tim (Opsional)</label>
-        <input type="text" name="team_filter" class="form-control" placeholder="Kosongkan = laga FT teratas (mis. Man United)">
-      </div>
-
-      <div class="col-lg-3">
-        <button type="submit" class="btn btn-brand w-100 py-2" id="scrapeBtn">
-          <i class="bi bi-play-circle-fill me-1"></i>Mulai Scrape
-        </button>
-      </div>
-    </div>
-
-    <div class="mt-3 p-3 rounded-3 bg-light border small text-secondary" id="modeHint"></div>
-  </form>
 </div>
 
 <!-- Riwayat Data Liga & Klasemen -->
@@ -312,19 +423,19 @@
     webUrlInput.required = isWeb;
 
     if (val === 'mobile_league') {
-      modeHint.innerHTML = '<i class="bi bi-info-circle text-primary me-1"></i><strong>Mode Liga HP Android:</strong> Buka halaman Liga (misal <em>Premier League</em> / <em>LaLiga</em>) di HP Anda. Python otomatis mengekstrak <strong>Tabel Klasemen</strong>, <strong>Pemain Terbaik Musim Ini + 4 Kategori Top 3</strong>, dan <strong>Detail Pertandingan</strong> sekaligus.';
+      modeHint.innerHTML = '<i class="bi bi-info-circle text-info me-1"></i><strong>Mode Liga HP Android:</strong> Buka halaman Liga (misal <em>Premier League</em> / <em>LaLiga</em>) di HP Anda. Python otomatis mengekstrak <strong>Tabel Klasemen</strong>, <strong>Pemain Terbaik Musim Ini + 4 Kategori Top 3</strong>, dan <strong>Detail Pertandingan</strong> sekaligus.';
     } else if (val === 'web_league') {
       webUrlLabel.innerText = 'URL Halaman Liga SofaScore';
       webUrlInput.placeholder = 'https://www.sofascore.com/football/tournament/spain/laliga/8#id:...';
-      modeHint.innerHTML = '<i class="bi bi-info-circle text-primary me-1"></i><strong>Mode Liga Website:</strong> Tempel URL halaman turnamen/liga dari <code>sofascore.com</code>. Browser Chrome/Edge akan mengambil <strong>Tabel Klasemen</strong>, <strong>Top Pemain</strong>, dan detail pertandingan.';
+      modeHint.innerHTML = '<i class="bi bi-info-circle text-info me-1"></i><strong>Mode Liga Website:</strong> Tempel URL halaman turnamen/liga dari <code>sofascore.com</code>. Browser Chrome/Edge akan mengambil <strong>Tabel Klasemen</strong>, <strong>Top Pemain</strong>, dan detail pertandingan.';
     } else if (val === 'web_url') {
       webUrlLabel.innerText = 'URL Halaman Pertandingan SofaScore';
       webUrlInput.placeholder = 'https://www.sofascore.com/football/match/...#id:...';
-      modeHint.innerHTML = '<i class="bi bi-info-circle text-primary me-1"></i><strong>Mode Pertandingan Website:</strong> Tempel URL 1 halaman pertandingan dari <code>sofascore.com</code> untuk mengambil Skor, Statistik, dan Lineup/Rating.';
+      modeHint.innerHTML = '<i class="bi bi-info-circle text-info me-1"></i><strong>Mode Pertandingan Website:</strong> Tempel URL 1 halaman pertandingan dari <code>sofascore.com</code> untuk mengambil Skor, Statistik, dan Lineup/Rating.';
     } else if (val === 'search') {
-      modeHint.innerHTML = '<i class="bi bi-info-circle text-primary me-1"></i><strong>Mode HP Android (Cari Otomatis):</strong> Python membuka SofaScore di HP, mengetik kata kunci pencarian tim/laga, lalu mengekstrak statistik &amp; pemain.';
+      modeHint.innerHTML = '<i class="bi bi-info-circle text-info me-1"></i><strong>Mode HP Android (Cari Otomatis):</strong> Python membuka SofaScore di HP, mengetik kata kunci pencarian tim/laga, lalu mengekstrak statistik &amp; pemain.';
     } else {
-      modeHint.innerHTML = '<i class="bi bi-info-circle text-primary me-1"></i><strong>Mode Pertandingan HP Android:</strong> Buka 1 halaman pertandingan selesai (FT) di aplikasi SofaScore HP Anda, lalu klik <strong>Mulai Scrape</strong>.';
+      modeHint.innerHTML = '<i class="bi bi-info-circle text-info me-1"></i><strong>Mode Pertandingan HP Android:</strong> Buka 1 halaman pertandingan selesai (FT) di aplikasi SofaScore HP Anda, lalu klik <strong>Mulai Scrape</strong>.';
     }
   }
 
