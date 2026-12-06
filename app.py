@@ -237,8 +237,34 @@ def export_csv(table_name: str):
         flash("Tabel export tidak valid.", "danger")
         return redirect(url_for("dashboard"))
 
+    league_id = request.args.get("league_id", type=int)
+    match_id = request.args.get("match_id", type=int)
+
+    query = f"SELECT * FROM {table_name}"
+    params: list = []
+    suffix = ""
+
+    if league_id is not None:
+        if table_name == "leagues":
+            query += " WHERE id = ?"
+            params.append(league_id)
+            suffix = f"_liga_{league_id}"
+        elif table_name in {"league_standings", "league_top_players", "matches"}:
+            query += " WHERE league_id = ?"
+            params.append(league_id)
+            suffix = f"_liga_{league_id}"
+    elif match_id is not None:
+        if table_name == "matches":
+            query += " WHERE id = ?"
+            params.append(match_id)
+            suffix = f"_match_{match_id}"
+        elif table_name in {"match_stats", "player_stats"}:
+            query += " WHERE match_id = ?"
+            params.append(match_id)
+            suffix = f"_match_{match_id}"
+
     with get_connection() as conn:
-        df = pd.read_sql_query(f"SELECT * FROM {table_name}", conn)
+        df = pd.read_sql_query(query, conn, params=params)
 
     # Cegah Excel mengubah pecahan seperti "8/8", "7/9", "2/14", atau musim "24/25" menjadi tanggal
     slash_ratio_re = re.compile(r"^\d{1,2}/\d{1,2}$")
@@ -255,7 +281,7 @@ def export_csv(table_name: str):
     return Response(
         csv_bytes,
         mimetype="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f"attachment; filename=sofascore_{table_name}.csv"},
+        headers={"Content-Disposition": f"attachment; filename=sofascore_{table_name}{suffix}.csv"},
     )
 
 
