@@ -8,7 +8,9 @@ Cara kerja:
 
 from datetime import datetime
 import json
+import os
 import re
+import sys
 import time
 from typing import Any
 from urllib.parse import urlparse
@@ -23,15 +25,37 @@ RATING_RE = re.compile(r"^(?:10\.0|[1-9]\.\d)$")
 STAT_VAL_RE = re.compile(r"^\d+(?:[.,]\d+)?%?(?:\s*\(\d+%?\))?(?:\s*/\s*\d+)?$")
 
 
+def _is_headless_mode() -> bool:
+    """Aktifkan headless otomatis saat berjalan di Railway/Docker/Linux tanpa display."""
+    env_flag = os.environ.get("HEADLESS_BROWSER", "").strip().lower()
+    if env_flag in {"1", "true", "yes"}:
+        return True
+    if env_flag in {"0", "false", "no"}:
+        return False
+    if os.environ.get("RAILWAY_ENVIRONMENT"):
+        return True
+    if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
+        return True
+    return False
+
+
 def check_web_scraper_ready() -> dict[str, Any]:
     """Mengecek apakah library Playwright siap digunakan."""
     if sync_playwright is None:
         return {"ready": False, "message": "Library playwright belum terpasang."}
+    if _is_headless_mode():
+        return {"ready": True, "message": "Playwright siap (Cloud Headless Chromium)"}
     return {"ready": True, "message": "Playwright siap (Chrome/Edge)"}
 
 
 def _launch_browser(p):
-    """Membuka browser terlihat (visible) memakai Chrome, Edge, atau Chromium bawaan Playwright."""
+    """Membuka browser memakai Chromium headless di server cloud, atau Chrome/Edge di desktop lokal."""
+    if _is_headless_mode():
+        return p.chromium.launch(
+            headless=True,
+            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+        )
+
     for channel in ("chrome", "msedge", None):
         try:
             if channel:

@@ -1,18 +1,24 @@
 """Modul manajemen database SQLite untuk user autentikasi dan hasil scraping SofaScore (Pertandingan & Liga)."""
 
 from datetime import datetime
+import os
 from pathlib import Path
+import shutil
 import sqlite3
 from typing import Any
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
-DB_PATH = DATA_DIR / "sofascore.db"
+DEFAULT_DB_PATH = DATA_DIR / "sofascore.db"
+DB_PATH = Path(os.environ.get("DB_PATH", str(DEFAULT_DB_PATH)))
 
 
 def get_connection() -> sqlite3.Connection:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    # Jika memakai Railway Volume baru (DB_PATH kustom) yang masih kosong, salin seed awal dari repo
+    if DB_PATH != DEFAULT_DB_PATH and not DB_PATH.exists() and DEFAULT_DB_PATH.exists():
+        shutil.copy2(DEFAULT_DB_PATH, DB_PATH)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")

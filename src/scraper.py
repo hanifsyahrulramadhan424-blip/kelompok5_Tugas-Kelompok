@@ -96,6 +96,13 @@ class UIElement:
 
 def check_device_status() -> dict[str, Any]:
     """Mengecek apakah HP Android terhubung via ADB / uiautomator2."""
+    import os
+
+    if os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("CLOUD_MODE", "").lower() in {"1", "true", "yes"}:
+        return {
+            "connected": False,
+            "message": "Mode Mobile (ADB) hanya aktif saat dijalankan lokal dengan HP Android via USB.",
+        }
     if u2 is None:
         return {"connected": False, "message": "Library uiautomator2 belum terpasang."}
     try:

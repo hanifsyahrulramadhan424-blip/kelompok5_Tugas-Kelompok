@@ -2,6 +2,7 @@
 
 from functools import wraps
 import io
+import os
 import re
 from flask import (
     Flask,
@@ -39,7 +40,7 @@ from src.web_scraper import (
 )
 
 app = Flask(__name__)
-app.secret_key = "sofascore-mobile-scraper-secret-key-ubah-di-produksi"
+app.secret_key = os.environ.get("SECRET_KEY", "sofascore-mobile-scraper-secret-key-ubah-di-produksi")
 
 init_db()
 
@@ -309,6 +310,11 @@ def export_csv(table_name: str):
     )
 
 
+@app.route("/health")
+def health_check():
+    return jsonify({"status": "ok"}), 200
+
+
 @app.route("/api/device-status")
 @login_required
 def api_device_status():
@@ -316,4 +322,7 @@ def api_device_status():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    port = int(os.environ.get("PORT", "5000"))
+    host = os.environ.get("HOST", "127.0.0.1")
+    debug = os.environ.get("FLASK_DEBUG", "true").lower() == "true"
+    app.run(debug=debug, host=host, port=port)

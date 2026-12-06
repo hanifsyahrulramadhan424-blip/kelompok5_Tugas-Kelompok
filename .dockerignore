@@ -1,0 +1,14 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+debug_dumps/
+docs/
+*.bat
+scripts/auto_sync_github.py
+scripts/install_auto_sync.ps1
+.env
+.DS_Store
+Thumbs.db
