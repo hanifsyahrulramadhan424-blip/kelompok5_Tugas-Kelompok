@@ -102,15 +102,20 @@
     </div>
 
     <div class="modern-card p-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0"><i class="bi bi-table me-2" style="color: var(--brand-primary);"></i>Statistik Pertandingan</h5>
-        <span class="badge rounded-pill bg-primary-subtle text-primary font-mono px-3">{{ stats|length }} variabel</span>
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="fw-bold mb-0"><i class="bi bi-table me-2" style="color: var(--brand-primary);"></i>Statistik Pertandingan</h5>
+          <span class="badge rounded-pill bg-primary-subtle text-primary font-mono px-3">{{ stats|length }} variabel</span>
+        </div>
+        {% if stats %}
+        <input type="text" id="statSearchInput" class="form-control form-control-sm rounded-pill px-3" style="max-width: 195px;" placeholder="Cari statistik...">
+        {% endif %}
       </div>
 
       {% if stats %}
       <div class="d-flex flex-column gap-3" id="statsBarsContainer">
         {% for s in stats %}
-        <div class="stat-bar-row" data-home="{{ s.home_value }}" data-away="{{ s.away_value }}">
+        <div class="stat-bar-row" data-home="{{ s.home_value }}" data-away="{{ s.away_value }}" data-name="{{ s.stat_name|lower }}">
           <div class="d-flex justify-content-between align-items-center mb-1">
             <span class="font-mono fw-bold" style="color: var(--brand-primary);">{{ s.home_value }}</span>
             <span class="small fw-semibold text-secondary text-center px-2">{{ s.stat_name }}</span>
@@ -133,7 +138,10 @@
   <div class="col-lg-5">
     <div class="modern-card p-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <h5 class="fw-bold mb-0"><i class="bi bi-people-fill me-2" style="color: var(--brand-primary);"></i>Pemain &amp; Rating ({{ players|length }})</h5>
+        <h5 class="fw-bold mb-0">
+          <i class="bi bi-people-fill me-2" style="color: var(--brand-primary);"></i>Pemain &amp; Rating
+          (<span id="visiblePlayersCount">{{ players|length }}</span>)
+        </h5>
         {% if players %}
         <div class="btn-group btn-group-sm" role="group">
           <button type="button" class="btn btn-primary player-filter-btn active" data-side="ALL">Semua</button>
@@ -143,7 +151,50 @@
         {% endif %}
       </div>
 
+      {% if motm_player %}
+      <div class="p-3 rounded-4 mb-3 border border-warning d-flex justify-content-between align-items-center gap-2"
+           style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);">
+        <div>
+          <div class="small fw-bold text-warning-emphasis mb-1">
+            <i class="bi bi-trophy-fill me-1"></i>Man of the Match
+          </div>
+          <div class="fw-bold">{{ motm_player.player_name }}</div>
+          <div class="small text-muted">
+            {% if motm_player.team_side == 'Home' %}{{ match.home_team }} (Home){% elif motm_player.team_side == 'Away' %}{{ match.away_team }} (Away){% else %}{{ motm_player.team_side }}{% endif %}
+          </div>
+        </div>
+        <span class="rating-pill rating-elite fs-5 px-3">{{ motm_player.rating }}</span>
+      </div>
+      {% endif %}
+
+      {% if avg_home_rating or avg_away_rating %}
+      <div class="d-flex gap-2 mb-3">
+        {% if avg_home_rating %}
+        <div class="flex-fill p-2 px-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+          <span class="small text-muted">Rata-rata Home</span>
+          <span class="fw-bold font-mono" style="color: var(--brand-primary);">{{ "%.2f"|format(avg_home_rating) }}</span>
+        </div>
+        {% endif %}
+        {% if avg_away_rating %}
+        <div class="flex-fill p-2 px-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+          <span class="small text-muted">Rata-rata Away</span>
+          <span class="fw-bold font-mono text-danger">{{ "%.2f"|format(avg_away_rating) }}</span>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
       {% if players %}
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <input type="text" id="playerSearchInput" class="form-control form-control-sm rounded-pill px-3 flex-grow-1" style="min-width: 140px;" placeholder="Cari nama pemain...">
+        <select id="playerSortSelect" class="form-select form-select-sm rounded-pill px-3" style="width: auto;">
+          <option value="rating-desc">Rating Tertinggi</option>
+          <option value="rating-asc">Rating Terendah</option>
+          <option value="name-asc">Nama A → Z</option>
+          <option value="name-desc">Nama Z → A</option>
+        </select>
+      </div>
+
       <div class="table-responsive">
         <table class="table table-modern mb-0" id="playersTable">
           <thead>
@@ -155,9 +206,18 @@
           </thead>
           <tbody>
             {% for p in players %}
-            {% set r_num = p.rating|float %}
-            <tr data-side="{{ p.team_side }}">
-              <td class="fw-semibold">{{ p.player_name }}</td>
+            {% set r_num = p.rating_num %}
+            {% set is_motm = motm_player and (p.id == motm_player.id) %}
+            <tr data-side="{{ p.team_side }}" data-name="{{ p.player_name|lower }}" data-rating="{{ r_num }}"
+                class="{% if is_motm %}table-warning{% endif %}">
+              <td class="fw-semibold">
+                {{ p.player_name }}
+                {% if is_motm %}
+                <span class="badge rounded-pill bg-warning text-dark ms-1" style="font-size: 0.65rem;">
+                  <i class="bi bi-trophy-fill me-1"></i>MOTM
+                </span>
+                {% endif %}
+              </td>
               <td>
                 <span class="badge rounded-pill {% if p.team_side == 'Home' %}bg-primary-subtle text-primary{% else %}bg-danger-subtle text-danger{% endif %}">
                   {{ p.team_side }}
@@ -172,6 +232,9 @@
             {% endfor %}
           </tbody>
         </table>
+      </div>
+      <div id="playersEmptyMsg" class="text-muted small text-center py-3 d-none">
+        Tidak ada pemain yang sesuai filter/pencarian.
       </div>
       {% else %}
       <p class="text-muted small mb-0">Belum ada data pemain/rating yang terekstrak.</p>
@@ -238,21 +301,71 @@
     });
   }
 
-  // Filter pemain Home / Away / Semua
+  // Pencarian statistik pertandingan
+  const statSearchInput = document.getElementById('statSearchInput');
+  if (statSearchInput) {
+    statSearchInput.addEventListener('input', () => {
+      const q = statSearchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.stat-bar-row').forEach(row => {
+        row.style.display = (!q || (row.dataset.name || '').includes(q)) ? '' : 'none';
+      });
+    });
+  }
+
+  // Filter tim, pencarian nama, & pengurutan rating pemain
+  let activeSide = 'ALL';
+  const playerSearchInput = document.getElementById('playerSearchInput');
+  const playerSortSelect = document.getElementById('playerSortSelect');
+  const playersTbody = document.querySelector('#playersTable tbody');
+  const visiblePlayersCount = document.getElementById('visiblePlayersCount');
+  const playersEmptyMsg = document.getElementById('playersEmptyMsg');
+
+  function updatePlayersTable() {
+    if (!playersTbody) return;
+    const rows = Array.from(playersTbody.querySelectorAll('tr'));
+    const sortMode = playerSortSelect ? playerSortSelect.value : 'rating-desc';
+    const q = playerSearchInput ? playerSearchInput.value.trim().toLowerCase() : '';
+
+    rows.sort((a, b) => {
+      const rA = parseFloat(a.dataset.rating) || 0;
+      const rB = parseFloat(b.dataset.rating) || 0;
+      const nA = a.dataset.name || '';
+      const nB = b.dataset.name || '';
+      if (sortMode === 'rating-asc') return rA - rB || nA.localeCompare(nB, 'id');
+      if (sortMode === 'name-asc') return nA.localeCompare(nB, 'id');
+      if (sortMode === 'name-desc') return nB.localeCompare(nA, 'id');
+      return rB - rA || nA.localeCompare(nB, 'id');
+    });
+
+    let visible = 0;
+    rows.forEach(tr => {
+      playersTbody.appendChild(tr);
+      const matchSide = activeSide === 'ALL' || tr.dataset.side === activeSide;
+      const matchSearch = !q || (tr.dataset.name || '').includes(q);
+      const show = matchSide && matchSearch;
+      tr.style.display = show ? '' : 'none';
+      if (show) visible += 1;
+    });
+
+    if (visiblePlayersCount) visiblePlayersCount.textContent = visible;
+    if (playersEmptyMsg) playersEmptyMsg.classList.toggle('d-none', visible > 0);
+  }
+
   document.querySelectorAll('.player-filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const side = btn.dataset.side;
+      activeSide = btn.dataset.side;
       document.querySelectorAll('.player-filter-btn').forEach(b => {
         b.classList.remove('btn-primary', 'btn-danger', 'active');
         b.classList.add(b.dataset.side === 'Away' ? 'btn-outline-danger' : 'btn-outline-primary');
       });
       btn.classList.remove('btn-outline-primary', 'btn-outline-danger');
-      btn.classList.add(side === 'Away' ? 'btn-danger' : 'btn-primary', 'active');
-
-      document.querySelectorAll('#playersTable tbody tr').forEach(tr => {
-        tr.style.display = (side === 'ALL' || tr.dataset.side === side) ? '' : 'none';
-      });
+      btn.classList.add(activeSide === 'Away' ? 'btn-danger' : 'btn-primary', 'active');
+      updatePlayersTable();
     });
   });
+
+  if (playerSearchInput) playerSearchInput.addEventListener('input', updatePlayersTable);
+  if (playerSortSelect) playerSortSelect.addEventListener('change', updatePlayersTable);
+  updatePlayersTable();
 </script>
 {% endblock %}

@@ -211,6 +211,30 @@ def match_detail(match_id: int):
     if not detail:
         flash("Data pertandingan tidak ditemukan.", "warning")
         return redirect(url_for("dashboard"))
+
+    players = detail.get("players", [])
+    home_ratings = []
+    away_ratings = []
+    motm_player = None
+    best_rating = -1.0
+
+    for p in players:
+        raw = str(p.get("rating", "")).strip().replace(",", ".")
+        m_num = re.search(r"\d+(?:\.\d+)?", raw)
+        r_val = float(m_num.group(0)) if m_num else 0.0
+        p["rating_num"] = r_val
+        if r_val > 0:
+            if p.get("team_side") == "Home":
+                home_ratings.append(r_val)
+            elif p.get("team_side") == "Away":
+                away_ratings.append(r_val)
+            if r_val > best_rating:
+                best_rating = r_val
+                motm_player = p
+
+    detail["motm_player"] = motm_player
+    detail["avg_home_rating"] = round(sum(home_ratings) / len(home_ratings), 2) if home_ratings else None
+    detail["avg_away_rating"] = round(sum(away_ratings) / len(away_ratings), 2) if away_ratings else None
     return render_template("match_detail.html", **detail)
 
 
