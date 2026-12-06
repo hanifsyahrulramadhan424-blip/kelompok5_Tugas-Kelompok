@@ -31,6 +31,58 @@
     line-height: 1.05;
     color: var(--text-main);
   }
+  .th-filter-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .th-filter-btn {
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    background: #ffffff;
+    color: #64748b;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    line-height: 1;
+    transition: all 0.15s ease;
+  }
+  .th-filter-btn:hover {
+    border-color: #374df5;
+    color: #374df5;
+    background: #eef2ff;
+  }
+  .th-filter-btn.active {
+    border-color: #374df5;
+    background: #374df5;
+    color: #ffffff;
+  }
+  .th-filter-menu {
+    min-width: 185px;
+    max-height: 280px;
+    overflow-y: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    padding: 0.35rem;
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 500;
+  }
+  .th-filter-menu .dropdown-item {
+    border-radius: 8px;
+    font-size: 0.84rem;
+    padding: 0.4rem 0.65rem;
+  }
+  .th-filter-menu .dropdown-item.active {
+    background-color: #eef2ff;
+    color: #374df5;
+    font-weight: 700;
+  }
   .scraping-studio-card {
     background: linear-gradient(135deg, #090e1a 0%, #141f3d 48%, #374df5 100%);
     color: #fff;
@@ -329,8 +381,32 @@
       <thead>
         <tr>
           <th>#</th>
-          <th>Sumber</th>
-          <th>Nama Liga</th>
+          <th>
+            <div class="th-filter-wrap dropdown">
+              <span>Sumber</span>
+              <button type="button" class="th-filter-btn" id="leagueSourceBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Filter Sumber">
+                <i class="bi bi-funnel-fill"></i>
+              </button>
+              <ul class="dropdown-menu th-filter-menu" id="leagueSourceMenu">
+                <li><button type="button" class="dropdown-item active" data-val="ALL">Semua Sumber</button></li>
+                <li><button type="button" class="dropdown-item" data-val="mobile"><i class="bi bi-phone text-success me-2"></i>Mobile</button></li>
+                <li><button type="button" class="dropdown-item" data-val="web"><i class="bi bi-globe2 text-info me-2"></i>Web</button></li>
+              </ul>
+            </div>
+          </th>
+          <th>
+            <div class="th-filter-wrap dropdown">
+              <span>Nama Liga</span>
+              <button type="button" class="th-filter-btn" id="leagueNameBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Filter &amp; Urutkan Nama Liga">
+                <i class="bi bi-funnel-fill"></i>
+              </button>
+              <ul class="dropdown-menu th-filter-menu" id="leagueNameMenu">
+                <li><button type="button" class="dropdown-item" data-sort="asc"><i class="bi bi-sort-alpha-down text-primary me-2"></i>Urutkan A → Z</button></li>
+                <li><button type="button" class="dropdown-item" data-sort="desc"><i class="bi bi-sort-alpha-up text-primary me-2"></i>Urutkan Z → A</button></li>
+                <li><button type="button" class="dropdown-item active" data-sort="default"><i class="bi bi-clock-history text-muted me-2"></i>Urutan Terbaru</button></li>
+              </ul>
+            </div>
+          </th>
           <th>Negara &amp; Musim</th>
           <th class="text-center">Tim</th>
           <th class="text-center">Top Pemain</th>
@@ -341,8 +417,10 @@
       </thead>
       <tbody>
         {% for l in leagues %}
-        <tr>
-          <td class="text-muted font-mono small">{{ l.id }}</td>
+        <tr data-source="{% if l.source_mode == 'web_league' %}web{% else %}mobile{% endif %}"
+            data-league-name="{{ l.league_name }}"
+            data-league="{{ l.league_name|lower }} {{ l.country|lower }} {{ l.season|lower }}">
+          <td class="text-muted font-mono small row-num">{{ loop.index }}</td>
           <td>
             {% if l.source_mode == 'web_league' %}
               <span class="badge rounded-pill text-bg-info"><i class="bi bi-globe2 me-1"></i>Web</span>
@@ -402,9 +480,45 @@
       <thead>
         <tr>
           <th>#</th>
-          <th>Sumber</th>
-          <th>Turnamen</th>
-          <th>Pertandingan</th>
+          <th>
+            <div class="th-filter-wrap dropdown">
+              <span>Sumber</span>
+              <button type="button" class="th-filter-btn" id="matchSourceBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Filter Sumber">
+                <i class="bi bi-funnel-fill"></i>
+              </button>
+              <ul class="dropdown-menu th-filter-menu" id="matchSourceMenu">
+                <li><button type="button" class="dropdown-item active" data-val="ALL">Semua Sumber</button></li>
+                <li><button type="button" class="dropdown-item" data-val="mobile"><i class="bi bi-phone text-success me-2"></i>Mobile</button></li>
+                <li><button type="button" class="dropdown-item" data-val="web"><i class="bi bi-globe2 text-info me-2"></i>Web</button></li>
+              </ul>
+            </div>
+          </th>
+          <th>
+            <div class="th-filter-wrap dropdown">
+              <span>Turnamen</span>
+              <button type="button" class="th-filter-btn" id="matchTourBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Filter &amp; Urutkan Turnamen">
+                <i class="bi bi-funnel-fill"></i>
+              </button>
+              <ul class="dropdown-menu th-filter-menu" id="matchTourMenu">
+                <li><button type="button" class="dropdown-item" data-sort="tour-asc"><i class="bi bi-sort-alpha-down text-primary me-2"></i>Urutkan A → Z</button></li>
+                <li><button type="button" class="dropdown-item" data-sort="tour-desc"><i class="bi bi-sort-alpha-up text-primary me-2"></i>Urutkan Z → A</button></li>
+                <li><button type="button" class="dropdown-item active" data-sort="default"><i class="bi bi-clock-history text-muted me-2"></i>Urutan Terbaru</button></li>
+              </ul>
+            </div>
+          </th>
+          <th>
+            <div class="th-filter-wrap dropdown">
+              <span>Pertandingan</span>
+              <button type="button" class="th-filter-btn" id="matchNameBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Urutkan Pertandingan">
+                <i class="bi bi-funnel-fill"></i>
+              </button>
+              <ul class="dropdown-menu th-filter-menu" id="matchNameMenu">
+                <li><button type="button" class="dropdown-item" data-sort="match-asc"><i class="bi bi-sort-alpha-down text-primary me-2"></i>Urutkan A → Z</button></li>
+                <li><button type="button" class="dropdown-item" data-sort="match-desc"><i class="bi bi-sort-alpha-up text-primary me-2"></i>Urutkan Z → A</button></li>
+                <li><button type="button" class="dropdown-item active" data-sort="default"><i class="bi bi-clock-history text-muted me-2"></i>Urutan Terbaru</button></li>
+              </ul>
+            </div>
+          </th>
           <th class="text-center">Skor</th>
           <th class="text-center">Statistik</th>
           <th class="text-center">Pemain</th>
@@ -414,8 +528,10 @@
       </thead>
       <tbody>
         {% for m in matches %}
-        <tr>
-          <td class="text-muted font-mono small">{{ m.id }}</td>
+        <tr data-source="{% if 'web' in m.source_mode %}web{% else %}mobile{% endif %}"
+            data-tournament="{{ m.tournament }}"
+            data-match="{{ m.home_team|lower }} vs {{ m.away_team|lower }}">
+          <td class="text-muted font-mono small row-num">{{ loop.index }}</td>
           <td>
             {% if 'web' in m.source_mode %}
               <span class="badge rounded-pill text-bg-info"><i class="bi bi-globe2 me-1"></i>Web</span>
@@ -500,19 +616,150 @@
     scrapeBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sedang Scraping...';
   });
 
-  // Pencarian cepat pada tabel Liga & Pertandingan
-  function attachTableFilter(inputId, tableId) {
-    const input = document.getElementById(inputId);
-    const table = document.getElementById(tableId);
-    if (!input || !table) return;
-    input.addEventListener('input', () => {
-      const q = input.value.toLowerCase();
-      table.querySelectorAll('tbody tr').forEach(row => {
-        row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
-      });
+  // Gunakan posisi Popper 'fixed' agar dropdown filter di header tabel tidak terpotong oleh .table-responsive
+  document.querySelectorAll('.th-filter-btn[data-bs-toggle="dropdown"]').forEach(btn => {
+    new bootstrap.Dropdown(btn, { popperConfig: { strategy: 'fixed' } });
+  });
+
+  // Helper mengikat menu dropdown filter (data-val) pada header kolom
+  function bindHeaderFilterMenu(menuEl, btnEl, onChange) {
+    if (!menuEl || !btnEl) return;
+    menuEl.addEventListener('click', (e) => {
+      const item = e.target.closest('.dropdown-item[data-val]');
+      if (!item) return;
+      const val = item.dataset.val;
+      menuEl.querySelectorAll('.dropdown-item[data-val]').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      onChange(val);
     });
   }
-  attachTableFilter('leagueSearch', 'leaguesTable');
-  attachTableFilter('matchSearch', 'matchesTable');
+
+  // Filter & Urutkan (A-Z / Z-A) untuk tabel Riwayat Liga
+  (function initLeagueFilters() {
+    const table = document.getElementById('leaguesTable');
+    const sourceBtn = document.getElementById('leagueSourceBtn');
+    const sourceMenu = document.getElementById('leagueSourceMenu');
+    const nameBtn = document.getElementById('leagueNameBtn');
+    const nameMenu = document.getElementById('leagueNameMenu');
+    const searchInput = document.getElementById('leagueSearch');
+    if (!table) return;
+
+    const tbody = table.querySelector('tbody');
+    const originalRows = Array.from(tbody.querySelectorAll('tr'));
+    let selectedSrc = 'ALL';
+    let sortMode = 'default';
+
+    if (nameMenu) {
+      nameMenu.addEventListener('click', (e) => {
+        const sortItem = e.target.closest('.dropdown-item[data-sort]');
+        if (!sortItem) return;
+        sortMode = sortItem.dataset.sort;
+        nameMenu.querySelectorAll('.dropdown-item[data-sort]').forEach(i => i.classList.remove('active'));
+        sortItem.classList.add('active');
+        applyLeagueFilter();
+      });
+    }
+
+    function applyLeagueFilter() {
+      const ordered = [...originalRows];
+      if (sortMode === 'asc') {
+        ordered.sort((a, b) => (a.dataset.leagueName || '').localeCompare(b.dataset.leagueName || '', 'id', { sensitivity: 'base' }));
+      } else if (sortMode === 'desc') {
+        ordered.sort((a, b) => (b.dataset.leagueName || '').localeCompare(a.dataset.leagueName || '', 'id', { sensitivity: 'base' }));
+      }
+      ordered.forEach(r => tbody.appendChild(r));
+
+      if (sourceBtn) sourceBtn.classList.toggle('active', selectedSrc !== 'ALL');
+      if (nameBtn) nameBtn.classList.toggle('active', sortMode !== 'default');
+
+      const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      let num = 1;
+      ordered.forEach(row => {
+        const okSrc = selectedSrc === 'ALL' || row.dataset.source === selectedSrc;
+        const okText = !q || (row.dataset.league || '').includes(q);
+        const visible = okSrc && okText;
+        row.style.display = visible ? '' : 'none';
+        if (visible) {
+          const numCell = row.querySelector('.row-num');
+          if (numCell) numCell.textContent = num++;
+        }
+      });
+    }
+
+    bindHeaderFilterMenu(sourceMenu, sourceBtn, (val) => { selectedSrc = val; applyLeagueFilter(); });
+    if (searchInput) searchInput.addEventListener('input', applyLeagueFilter);
+  })();
+
+  // Filter Sumber & Urutkan A-Z / Z-A (Turnamen, Pertandingan) untuk tabel Riwayat Pertandingan
+  (function initMatchFilters() {
+    const table = document.getElementById('matchesTable');
+    const sourceBtn = document.getElementById('matchSourceBtn');
+    const sourceMenu = document.getElementById('matchSourceMenu');
+    const tourBtn = document.getElementById('matchTourBtn');
+    const tourMenu = document.getElementById('matchTourMenu');
+    const matchNameBtn = document.getElementById('matchNameBtn');
+    const matchNameMenu = document.getElementById('matchNameMenu');
+    const topSearch = document.getElementById('matchSearch');
+    if (!table) return;
+
+    const tbody = table.querySelector('tbody');
+    const originalRows = Array.from(tbody.querySelectorAll('tr'));
+    let selectedSrc = 'ALL';
+    let sortMode = 'default';
+
+    function bindSortClicks(menuEl) {
+      if (!menuEl) return;
+      menuEl.addEventListener('click', (e) => {
+        const sortItem = e.target.closest('.dropdown-item[data-sort]');
+        if (!sortItem) return;
+        sortMode = sortItem.dataset.sort;
+        [tourMenu, matchNameMenu].forEach(m => {
+          if (!m) return;
+          m.querySelectorAll('.dropdown-item[data-sort]').forEach(i => {
+            i.classList.toggle('active', i.dataset.sort === sortMode);
+          });
+        });
+        applyMatchFilter();
+      });
+    }
+    bindSortClicks(tourMenu);
+    bindSortClicks(matchNameMenu);
+
+    function applyMatchFilter() {
+      const ordered = [...originalRows];
+      if (sortMode === 'tour-asc') {
+        ordered.sort((a, b) => (a.dataset.tournament || '').localeCompare(b.dataset.tournament || '', 'id', { sensitivity: 'base' }));
+      } else if (sortMode === 'tour-desc') {
+        ordered.sort((a, b) => (b.dataset.tournament || '').localeCompare(a.dataset.tournament || '', 'id', { sensitivity: 'base' }));
+      } else if (sortMode === 'match-asc') {
+        ordered.sort((a, b) => (a.dataset.match || '').localeCompare(b.dataset.match || '', 'id', { sensitivity: 'base' }));
+      } else if (sortMode === 'match-desc') {
+        ordered.sort((a, b) => (b.dataset.match || '').localeCompare(a.dataset.match || '', 'id', { sensitivity: 'base' }));
+      }
+      ordered.forEach(r => tbody.appendChild(r));
+
+      const qTop = topSearch ? topSearch.value.trim().toLowerCase() : '';
+
+      if (sourceBtn) sourceBtn.classList.toggle('active', selectedSrc !== 'ALL');
+      if (tourBtn) tourBtn.classList.toggle('active', sortMode.startsWith('tour-'));
+      if (matchNameBtn) matchNameBtn.classList.toggle('active', sortMode.startsWith('match-'));
+
+      let shown = 0;
+      ordered.forEach(row => {
+        const okSrc = selectedSrc === 'ALL' || row.dataset.source === selectedSrc;
+        const okTop = !qTop || row.innerText.toLowerCase().includes(qTop);
+        const visible = okSrc && okTop;
+        row.style.display = visible ? '' : 'none';
+        if (visible) {
+          shown++;
+          const numCell = row.querySelector('.row-num');
+          if (numCell) numCell.textContent = shown;
+        }
+      });
+    }
+
+    bindHeaderFilterMenu(sourceMenu, sourceBtn, (val) => { selectedSrc = val; applyMatchFilter(); });
+    if (topSearch) topSearch.addEventListener('input', applyMatchFilter);
+  })();
 </script>
 {% endblock %}

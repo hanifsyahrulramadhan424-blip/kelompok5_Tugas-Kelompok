@@ -2,6 +2,7 @@
 
 from functools import wraps
 import io
+import re
 from flask import (
     Flask,
     Response,
@@ -239,11 +240,21 @@ def export_csv(table_name: str):
     with get_connection() as conn:
         df = pd.read_sql_query(f"SELECT * FROM {table_name}", conn)
 
+    # Cegah Excel mengubah pecahan seperti "8/8", "7/9", "2/14", atau musim "24/25" menjadi tanggal
+    slash_ratio_re = re.compile(r"^\d{1,2}/\d{1,2}$")
+    for col in df.columns:
+        if pd.api.types.is_string_dtype(df[col]) or df[col].dtype == object:
+            df[col] = df[col].apply(
+                lambda v: f'="{v.strip()}"' if isinstance(v, str) and slash_ratio_re.match(v.strip()) else v
+            )
+
     buf = io.StringIO()
     df.to_csv(buf, index=False)
+    # Tambahkan UTF-8 BOM (\ufeff) agar Excel membaca huruf aksen (é, á, í, ñ) dengan benar
+    csv_bytes = ("\ufeff" + buf.getvalue()).encode("utf-8")
     return Response(
-        buf.getvalue(),
-        mimetype="text/csv",
+        csv_bytes,
+        mimetype="text/csv; charset=utf-8",
         headers={"Content-Disposition": f"attachment; filename=sofascore_{table_name}.csv"},
     )
 
