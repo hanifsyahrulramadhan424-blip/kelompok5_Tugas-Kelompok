@@ -487,7 +487,12 @@
               <span class="badge rounded-pill text-bg-success"><i class="bi bi-phone me-1"></i>Mobile</span>
             {% endif %}
           </td>
-          <td class="fw-bold">{{ l.league_name }}</td>
+          <td class="fw-bold">
+            <div class="d-flex align-items-center gap-2">
+              {{ entity_logo(l.league_name, l.logo_url, size=26) }}
+              <span>{{ l.league_name }}</span>
+            </div>
+          </td>
           <td class="small text-muted">{{ l.country }} &bull; <span class="badge rounded-pill bg-light text-dark border">{{ l.season }}</span></td>
           <td class="text-center"><span class="badge rounded-pill bg-primary-subtle text-primary font-mono">{{ l.teams_count }}</span></td>
           <td class="text-center"><span class="badge rounded-pill bg-warning-subtle text-warning-emphasis font-mono">{{ l.top_players_count }}</span></td>
