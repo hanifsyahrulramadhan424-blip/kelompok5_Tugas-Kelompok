@@ -19,6 +19,7 @@ import pandas as pd
 
 from src.database import (
     authenticate_user,
+    backfill_missing_logos,
     create_user,
     delete_league,
     delete_match,
