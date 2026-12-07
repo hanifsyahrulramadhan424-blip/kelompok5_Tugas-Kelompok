@@ -783,19 +783,43 @@ def _extract_league_top_players_web(page) -> list[dict[str, Any]]:
     # Ambil fallback Pemain Terbaik dari halaman Overview lebih dulu sebelum pindah tab
     fallback_best = _extract_best_players_fallback_web(page)
 
-    # Klik tombol tab 'Stats' / 'Player stats' dengan retry hingga tabel 'Player stats' ter-render
+    # Klik tab 'Stats' (atau langsung ubah hash SPA ke '#...,tab:stats' agar pasti berpindah tab)
     stats_loaded = False
     for attempt in range(3):
         try:
             page.evaluate("window.scrollTo(0, 0)")
             time.sleep(0.3)
-            btn = page.locator("button, a, div[role='tab']").filter(
-                has_text=re.compile(r"^(Stats|Player stats|Statistik|Stat)$", re.I)
+
+            # Prioritas 1: klik link <a href*="tab:stats"> atau <button>Stats</button> lalu pastikan hash SPA berpindah
+            stats_href = page.evaluate(
+                """() => {
+                    const a = Array.from(document.querySelectorAll('a')).find(
+                        el => /^stats$/i.test((el.innerText || '').trim()) && (el.getAttribute('href') || '').includes('tab:stats')
+                    );
+                    if (a) {
+                        a.click();
+                        return a.getAttribute('href');
+                    }
+                    return '';
+                }"""
             )
+            btn = page.locator("button").filter(has_text=re.compile(r"^Stats$", re.I))
             if btn.count() > 0:
-                btn.first.scroll_into_view_if_needed()
-                btn.first.click()
-                time.sleep(2.5)
+                try:
+                    btn.first.click(timeout=3000)
+                except Exception:
+                    pass
+            if stats_href and "tab:stats" not in (page.url or ""):
+                page.evaluate("(h) => { window.location.hash = h; }", stats_href)
+            elif "tab:stats" not in (page.url or ""):
+                cur_hash = page.evaluate("() => window.location.hash || ''")
+                if cur_hash.startswith("#"):
+                    clean_h = re.sub(r",?tab:[^,]+", "", cur_hash)
+                    page.evaluate("(h) => { window.location.hash = h; }", f"{clean_h},tab:stats")
+                else:
+                    page.evaluate("() => { window.location.hash = '#tab:stats'; }")
+
+            time.sleep(3.0)
             for _ in range(6):
                 has_table = page.evaluate("() => document.querySelectorAll('table tbody tr').length > 0")
                 if has_table:
