@@ -8,6 +8,8 @@ import sqlite3
 from typing import Any
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from src.logo_resolver import resolve_logo
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 DEFAULT_DB_PATH = DATA_DIR / "sofascore.db"
@@ -43,6 +45,7 @@ def init_db() -> None:
                 league_name TEXT NOT NULL,
                 season TEXT NOT NULL DEFAULT '-',
                 country TEXT NOT NULL DEFAULT '-',
+                logo_url TEXT DEFAULT '',
                 source_mode TEXT NOT NULL DEFAULT 'mobile_league',
                 source_url TEXT DEFAULT '',
                 scraped_by TEXT NOT NULL DEFAULT 'admin',
@@ -54,6 +57,7 @@ def init_db() -> None:
                 league_id INTEGER NOT NULL,
                 rank INTEGER NOT NULL,
                 team_name TEXT NOT NULL,
+                logo_url TEXT DEFAULT '',
                 played TEXT NOT NULL DEFAULT '-',
                 wins TEXT NOT NULL DEFAULT '-',
                 draws TEXT NOT NULL DEFAULT '-',
@@ -79,9 +83,12 @@ def init_db() -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 league_id INTEGER DEFAULT NULL,
                 tournament TEXT NOT NULL DEFAULT '-',
+                tournament_logo TEXT DEFAULT '',
                 match_date TEXT NOT NULL DEFAULT '-',
                 home_team TEXT NOT NULL,
                 away_team TEXT NOT NULL,
+                home_logo TEXT DEFAULT '',
+                away_logo TEXT DEFAULT '',
                 home_score TEXT NOT NULL DEFAULT '-',
                 away_score TEXT NOT NULL DEFAULT '-',
                 status TEXT NOT NULL DEFAULT '-',
@@ -110,13 +117,38 @@ def init_db() -> None:
                 info TEXT DEFAULT '',
                 FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS entity_logos (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                entity_type TEXT NOT NULL,
+                normalized_key TEXT NOT NULL,
+                display_name TEXT NOT NULL,
+                logo_path TEXT DEFAULT '',
+                remote_url TEXT DEFAULT '',
+                updated_at TEXT NOT NULL,
+                UNIQUE(entity_type, normalized_key)
+            );
             """
         )
 
-        # Migrasi aman untuk database lama yang belum memiliki kolom league_id di tabel matches
-        cols = [row[1] for row in conn.execute("PRAGMA table_info(matches)").fetchall()]
-        if "league_id" not in cols:
-            conn.execute("ALTER TABLE matches ADD COLUMN league_id INTEGER DEFAULT NULL")
+        # Migrasi aman untuk database lama
+        migrations = {
+            "leagues": [("logo_url", "TEXT DEFAULT ''")],
+            "league_standings": [("logo_url", "TEXT DEFAULT ''")],
+            "matches": [
+                ("league_id", "INTEGER DEFAULT NULL"),
+                ("tournament_logo", "TEXT DEFAULT ''"),
+                ("home_logo", "TEXT DEFAULT ''"),
+                ("away_logo", "TEXT DEFAULT ''"),
+            ],
+        }
+        for table_name, columns in migrations.items():
+            existing_cols = {
+                row[1] for row in conn.execute(f"PRAGMA table_info({table_name})").fetchall()
+            }
+            for col_name, col_def in columns:
+                if col_name not in existing_cols:
+                    conn.execute(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_def}")
 
         # Buat akun default admin jika belum ada
         existing = conn.execute(
