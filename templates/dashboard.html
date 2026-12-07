@@ -571,9 +571,15 @@
             <a href="{{ url_for('league_detail', league_id=l.id) }}" class="btn btn-sm btn-primary rounded-pill px-3">
               <i class="bi bi-eye me-1"></i>Lihat Liga
             </a>
-            <form method="post" action="{{ url_for('remove_league', league_id=l.id) }}" class="d-inline" onsubmit="return confirm('Hapus data liga dan klasemennya?');">
-              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Hapus"><i class="bi bi-trash"></i></button>
-            </form>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill delete-trigger-btn"
+                    title="Hapus"
+                    data-bs-toggle="modal"
+                    data-bs-target="#confirmDeleteModal"
+                    data-action="{{ url_for('remove_league', league_id=l.id) }}"
+                    data-item-type="Liga &amp; Klasemen"
+                    data-item-name="{{ l.league_name }} ({{ l.season }})">
+              <i class="bi bi-trash"></i>
+            </button>
           </td>
         </tr>
         {% endfor %}
@@ -703,9 +709,15 @@
             <a href="{{ url_for('match_detail', match_id=m.id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
               <i class="bi bi-bar-chart me-1"></i>Detail
             </a>
-            <form method="post" action="{{ url_for('remove_match', match_id=m.id) }}" class="d-inline" onsubmit="return confirm('Hapus data pertandingan ini?');">
-              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Hapus"><i class="bi bi-trash"></i></button>
-            </form>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill delete-trigger-btn"
+                    title="Hapus"
+                    data-bs-toggle="modal"
+                    data-bs-target="#confirmDeleteModal"
+                    data-action="{{ url_for('remove_match', match_id=m.id) }}"
+                    data-item-type="Pertandingan Detail"
+                    data-item-name="{{ m.home_team }} vs {{ m.away_team }}">
+              <i class="bi bi-trash"></i>
+            </button>
           </td>
         </tr>
         {% endfor %}
@@ -718,6 +730,33 @@
     <div class="small">Belum ada data pertandingan detail.</div>
   </div>
   {% endif %}
+</div>
+
+<!-- Modal Konfirmasi Hapus Data -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+      <form id="confirmDeleteForm" method="post" action="">
+        <div class="modal-header border-0 pb-1">
+          <h5 class="modal-title fw-bold text-danger">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>Konfirmasi Hapus Data
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body pt-2">
+          <p class="mb-2 text-secondary small">Anda yakin ingin menghapus data <strong id="deleteItemType">ini</strong>?</p>
+          <div class="p-3 rounded-3 bg-light border fw-bold text-dark" id="deleteItemName">-</div>
+          <p class="text-muted small mt-2 mb-0">Tindakan ini akan menghapus seluruh data turunan terkait secara permanen.</p>
+        </div>
+        <div class="modal-footer border-0 pt-1">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-danger rounded-pill px-4">
+            <i class="bi bi-trash me-1"></i>Ya, Hapus Data
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
@@ -1033,6 +1072,23 @@
     selA.addEventListener('change', renderComparison);
     selB.addEventListener('change', renderComparison);
     renderComparison();
+  })();
+
+  // Modal Konfirmasi Hapus Modern (Bootstrap Modal)
+  (function initDeleteModal() {
+    const modalEl = document.getElementById('confirmDeleteModal');
+    const formEl = document.getElementById('confirmDeleteForm');
+    const typeEl = document.getElementById('deleteItemType');
+    const nameEl = document.getElementById('deleteItemName');
+    if (!modalEl || !formEl) return;
+
+    modalEl.addEventListener('show.bs.modal', (event) => {
+      const btn = event.relatedTarget;
+      if (!btn) return;
+      formEl.action = btn.getAttribute('data-action') || '';
+      if (typeEl) typeEl.textContent = btn.getAttribute('data-item-type') || 'data ini';
+      if (nameEl) nameEl.textContent = btn.getAttribute('data-item-name') || '-';
+    });
   })();
 </script>
 {% endblock %}

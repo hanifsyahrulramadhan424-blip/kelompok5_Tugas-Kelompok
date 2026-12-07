@@ -1,4 +1,4 @@
-"""Skrip pengujian otomatis (end-to-end smoke test) untuk SofaScore Scraper & Dashboard.
+r"""Skrip pengujian otomatis (end-to-end smoke test) untuk SofaScore Scraper & Dashboard.
 
 Cara menjalankan:
     .\.venv\Scripts\python.exe scripts\verify_app.py
