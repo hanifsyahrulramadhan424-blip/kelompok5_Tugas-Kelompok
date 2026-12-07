@@ -216,21 +216,39 @@ def save_scraped_match(
 ) -> int:
     """Menyimpan 1 paket data pertandingan (header, statistik tim, & pemain) ke SQLite."""
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    tournament = data.get("tournament", "-")
+    home_team = data.get("home_team", "Unknown Home")
+    away_team = data.get("away_team", "Unknown Away")
+
     with get_connection() as conn:
+        tournament_logo = resolve_logo(
+            conn, tournament, entity_type="league", preferred_url=data.get("tournament_logo", "")
+        )
+        home_logo = resolve_logo(
+            conn, home_team, entity_type="team", preferred_url=data.get("home_logo", "")
+        )
+        away_logo = resolve_logo(
+            conn, away_team, entity_type="team", preferred_url=data.get("away_logo", "")
+        )
+
         cur = conn.execute(
             """
             INSERT INTO matches (
-                league_id, tournament, match_date, home_team, away_team,
+                league_id, tournament, tournament_logo, match_date,
+                home_team, away_team, home_logo, away_logo,
                 home_score, away_score, status, source_mode,
                 search_query, scraped_by, scraped_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 league_id,
-                data.get("tournament", "-"),
+                tournament,
+                tournament_logo,
                 data.get("match_date", "-"),
-                data.get("home_team", "Unknown Home"),
-                data.get("away_team", "Unknown Away"),
+                home_team,
+                away_team,
+                home_logo,
+                away_logo,
                 str(data.get("home_score", "-")),
                 str(data.get("away_score", "-")),
                 data.get("status", "-"),
@@ -280,18 +298,24 @@ def save_scraped_match(
 def save_scraped_league(data: dict[str, Any], scraped_by: str = "admin") -> tuple[int, list[int]]:
     """Menyimpan data liga, tabel klasemen, dan seluruh detail pertandingan batch yang terkait."""
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    league_name = data.get("league_name", "Unknown League")
+
     with get_connection() as conn:
+        league_logo = resolve_logo(
+            conn, league_name, entity_type="league", preferred_url=data.get("league_logo", "")
+        )
         cur = conn.execute(
             """
             INSERT INTO leagues (
-                league_name, season, country, source_mode,
+                league_name, season, country, logo_url, source_mode,
                 source_url, scraped_by, scraped_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                data.get("league_name", "Unknown League"),
+                league_name,
                 data.get("season", "-"),
                 data.get("country", "-"),
+                league_logo,
                 data.get("source_mode", "mobile_league"),
                 data.get("source_url", ""),
                 scraped_by,
@@ -301,17 +325,22 @@ def save_scraped_league(data: dict[str, Any], scraped_by: str = "admin") -> tupl
         league_id = int(cur.lastrowid)
 
         for row in data.get("standings", []):
+            team_name = row.get("team_name", "-")
+            team_logo = resolve_logo(
+                conn, team_name, entity_type="team", preferred_url=row.get("logo_url", "")
+            )
             conn.execute(
                 """
                 INSERT INTO league_standings (
-                    league_id, rank, team_name, played, wins,
+                    league_id, rank, team_name, logo_url, played, wins,
                     draws, losses, goals, goal_diff, points
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     league_id,
                     int(row.get("rank", 0)),
-                    row.get("team_name", "-"),
+                    team_name,
+                    team_logo,
                     str(row.get("played", "-")),
                     str(row.get("wins", "-")),
                     str(row.get("draws", "-")),
@@ -343,7 +372,9 @@ def save_scraped_league(data: dict[str, Any], scraped_by: str = "admin") -> tupl
     match_ids: list[int] = []
     for match_data in data.get("matches", []):
         if not match_data.get("tournament") or match_data.get("tournament") == "-":
-            match_data["tournament"] = data.get("league_name", "-")
+            match_data["tournament"] = league_name
+        if not match_data.get("tournament_logo") and league_logo:
+            match_data["tournament_logo"] = league_logo
         mid = save_scraped_match(match_data, scraped_by=scraped_by, league_id=league_id)
         match_ids.append(mid)
 
@@ -399,6 +430,70 @@ def get_hall_of_fame(limit: int = 5) -> dict[str, list[dict[str, Any]]]:
     }
 
 
+def _attach_cached_league_logos(conn: sqlite3.Connection, leagues: list[dict[str, Any]]) -> None:
+    for item in leagues:
+        if not item.get("logo_url"):
+            item["logo_url"] = resolve_logo(
+                conn, item.get("league_name", ""), entity_type="league", allow_remote=False
+            )
+
+
+def _attach_cached_match_logos(conn: sqlite3.Connection, matches: list[dict[str, Any]]) -> None:
+    for item in matches:
+        if not item.get("tournament_logo"):
+            item["tournament_logo"] = resolve_logo(
+                conn, item.get("tournament", ""), entity_type="league", allow_remote=False
+            )
+        if not item.get("home_logo"):
+            item["home_logo"] = resolve_logo(
+                conn, item.get("home_team", ""), entity_type="team", allow_remote=False
+            )
+        if not item.get("away_logo"):
+            item["away_logo"] = resolve_logo(
+                conn, item.get("away_team", ""), entity_type="team", allow_remote=False
+            )
+
+
+def backfill_missing_logos() -> dict[str, int]:
+    """Mengisi otomatis logo liga & tim yang masih kosong pada database yang sudah ada."""
+    updated = {"leagues": 0, "teams": 0, "matches": 0}
+    with get_connection() as conn:
+        for row in conn.execute("SELECT id, league_name, logo_url FROM leagues").fetchall():
+            if not row["logo_url"]:
+                logo = resolve_logo(conn, row["league_name"], entity_type="league", allow_remote=True)
+                if logo:
+                    conn.execute("UPDATE leagues SET logo_url = ? WHERE id = ?", (logo, row["id"]))
+                    updated["leagues"] += 1
+
+        for row in conn.execute("SELECT id, team_name, logo_url FROM league_standings").fetchall():
+            if not row["logo_url"]:
+                logo = resolve_logo(conn, row["team_name"], entity_type="team", allow_remote=True)
+                if logo:
+                    conn.execute("UPDATE league_standings SET logo_url = ? WHERE id = ?", (logo, row["id"]))
+                    updated["teams"] += 1
+
+        for row in conn.execute(
+            "SELECT id, tournament, tournament_logo, home_team, home_logo, away_team, away_logo FROM matches"
+        ).fetchall():
+            t_logo = row["tournament_logo"] or resolve_logo(
+                conn, row["tournament"], entity_type="league", allow_remote=True
+            )
+            h_logo = row["home_logo"] or resolve_logo(
+                conn, row["home_team"], entity_type="team", allow_remote=True
+            )
+            a_logo = row["away_logo"] or resolve_logo(
+                conn, row["away_team"], entity_type="team", allow_remote=True
+            )
+            if (t_logo != (row["tournament_logo"] or "")) or (h_logo != (row["home_logo"] or "")) or (a_logo != (row["away_logo"] or "")):
+                conn.execute(
+                    "UPDATE matches SET tournament_logo = ?, home_logo = ?, away_logo = ? WHERE id = ?",
+                    (t_logo, h_logo, a_logo, row["id"]),
+                )
+                updated["matches"] += 1
+        conn.commit()
+    return updated
+
+
 def get_all_leagues() -> list[dict[str, Any]]:
     with get_connection() as conn:
         rows = conn.execute(
@@ -411,7 +506,9 @@ def get_all_leagues() -> list[dict[str, Any]]:
             ORDER BY l.id DESC
             """
         ).fetchall()
-    return [dict(r) for r in rows]
+        result = [dict(r) for r in rows]
+        _attach_cached_league_logos(conn, result)
+    return result
 
 
 def get_league_detail(league_id: int) -> dict[str, Any] | None:
@@ -441,6 +538,17 @@ def get_league_detail(league_id: int) -> dict[str, Any] | None:
             (league_id,),
         ).fetchall()
 
+        league_dict = dict(league)
+        _attach_cached_league_logos(conn, [league_dict])
+        standings_list = [dict(s) for s in standings]
+        for st in standings_list:
+            if not st.get("logo_url"):
+                st["logo_url"] = resolve_logo(
+                    conn, st.get("team_name", ""), entity_type="team", allow_remote=False
+                )
+        matches_list = [dict(m) for m in matches]
+        _attach_cached_match_logos(conn, matches_list)
+
     # Kelompokkan top_players per kategori agar mudah dirender di halaman Detail Liga
     best_cat = "Pemain Terbaik Musim Ini (Rating)"
     category_order = [
@@ -460,12 +568,12 @@ def get_league_detail(league_id: int) -> dict[str, Any] | None:
             top_players_grouped.setdefault(cat, []).append(item)
 
     return {
-        "league": dict(league),
-        "standings": [dict(s) for s in standings],
+        "league": league_dict,
+        "standings": standings_list,
         "best_players": best_players,
         "top_players": [dict(r) for r in top_players_rows],
         "top_players_grouped": top_players_grouped,
-        "matches": [dict(m) for m in matches],
+        "matches": matches_list,
     }
 
 
@@ -486,7 +594,9 @@ def get_all_matches() -> list[dict[str, Any]]:
             ORDER BY m.id DESC
             """
         ).fetchall()
-    return [dict(r) for r in rows]
+        result = [dict(r) for r in rows]
+        _attach_cached_match_logos(conn, result)
+    return result
 
 
 def get_match_detail(match_id: int) -> dict[str, Any] | None:
@@ -504,8 +614,10 @@ def get_match_detail(match_id: int) -> dict[str, Any] | None:
             "SELECT * FROM player_stats WHERE match_id = ? ORDER BY CAST(rating AS REAL) DESC, id ASC",
             (match_id,),
         ).fetchall()
+        match_dict = dict(match)
+        _attach_cached_match_logos(conn, [match_dict])
     return {
-        "match": dict(match),
+        "match": match_dict,
         "stats": [dict(s) for s in stats],
         "players": [dict(p) for p in players],
     }
