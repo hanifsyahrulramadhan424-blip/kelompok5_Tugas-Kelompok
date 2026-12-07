@@ -4,6 +4,10 @@ __pycache__/
 *.pyc
 *.pyo
 debug_dumps/
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+~$*
 .env
 .DS_Store
 Thumbs.db
