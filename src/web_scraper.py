@@ -200,7 +200,34 @@ def _extract_header_from_dom(page, ld_data: dict[str, Any]) -> dict[str, str]:
                 }
             }
 
-            return { crumbs, h1, title, scoreText };
+            const headerTeamImgs = Array.from(document.querySelectorAll('a[href*="/team/"]'))
+                .filter(a => a.getBoundingClientRect().top < 420 && a.getBoundingClientRect().top > 40)
+                .map(a => {
+                    const img = a.querySelector('img');
+                    if (img && img.src) return img.src;
+                    const m = (a.href || '').match(/\\/team\\/[^/]+\\/(\\d+)/);
+                    return m ? `https://img.sofascore.com/api/v1/team/${m[1]}/image` : '';
+                })
+                .filter(Boolean);
+            const uniqueTeamLogos = [...new Set(headerTeamImgs)];
+            const tourImg = document.querySelector('img[src*="unique-tournament/"]');
+            let tourLogo = tourImg ? tourImg.src : '';
+            if (!tourLogo) {
+                const tourLink = Array.from(document.querySelectorAll('a[href*="/tournament/"]'))
+                    .find(a => /\\/(\\d+)(?:#|$)/.test(a.href || ''));
+                const mt = tourLink ? tourLink.href.match(/\\/(\\d+)(?:#|$)/) : null;
+                if (mt) tourLogo = `https://img.sofascore.com/api/v1/unique-tournament/${mt[1]}/image`;
+            }
+
+            return {
+                crumbs,
+                h1,
+                title,
+                scoreText,
+                homeLogo: uniqueTeamLogos[0] || '',
+                awayLogo: uniqueTeamLogos[1] || '',
+                tourLogo,
+            };
         }"""
     )
 
@@ -231,9 +258,12 @@ def _extract_header_from_dom(page, ld_data: dict[str, Any]) -> dict[str, str]:
 
     return {
         "tournament": tournament,
+        "tournament_logo": dom_info.get("tourLogo", ""),
         "match_date": match_date,
         "home_team": home_team or "Unknown Home",
         "away_team": away_team or "Unknown Away",
+        "home_logo": dom_info.get("homeLogo", ""),
+        "away_logo": dom_info.get("awayLogo", ""),
         "home_score": home_score,
         "away_score": away_score,
         "status": status,
@@ -528,9 +558,17 @@ def _extract_league_standings_web(page) -> list[dict[str, Any]]:
                     }
                 }
 
+                const teamImg = link.querySelector('img');
+                let logoUrl = (teamImg && teamImg.src) ? teamImg.src : '';
+                if (!logoUrl) {
+                    const tm = (link.href || '').match(/\\/team\\/[^/]+\\/(\\d+)/);
+                    if (tm) logoUrl = `https://img.sofascore.com/api/v1/team/${tm[1]}/image`;
+                }
+
                 results.push({
                     rank,
                     team_name: teamName,
+                    logo_url: logoUrl,
                     played,
                     wins,
                     draws,
@@ -884,6 +922,15 @@ def scrape_sofascore_league_web(url: str, match_limit: int = 2, team_filter: str
                 if len(crumbs) >= 2:
                     country = crumbs[1]
 
+            league_logo = ""
+            m_tid = re.search(r"/(\d+)(?:#|$)", parsed.path)
+            if m_tid:
+                league_logo = f"https://img.sofascore.com/api/v1/unique-tournament/{m_tid.group(1)}/image"
+            else:
+                league_logo = page.evaluate(
+                    "() => { const img = document.querySelector('img[src*=\"unique-tournament/\"]'); return img ? img.src : ''; }"
+                ) or ""
+
             # 1. Ambil Klasemen (scroll untuk memastikan semua tim ter-render)
             _click_tab_web(page, ["Standings", "Klasemen", "Overview", "Ringkasan"])
             for _ in range(3):
@@ -906,6 +953,8 @@ def scrape_sofascore_league_web(url: str, match_limit: int = 2, team_filter: str
                     try:
                         m_data = _scrape_match_on_page(page, m_url, source_mode="web_league_batch")
                         m_data["tournament"] = league_name
+                        if league_logo and not m_data.get("tournament_logo"):
+                            m_data["tournament_logo"] = league_logo
                         scraped_matches.append(m_data)
                     except Exception:
                         continue
@@ -920,6 +969,7 @@ def scrape_sofascore_league_web(url: str, match_limit: int = 2, team_filter: str
                 "league_name": league_name,
                 "season": season,
                 "country": country,
+                "league_logo": league_logo,
                 "source_mode": "web_league",
                 "source_url": url,
                 "standings": standings,
