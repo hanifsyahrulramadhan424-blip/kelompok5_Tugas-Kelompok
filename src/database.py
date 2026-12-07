@@ -694,3 +694,33 @@ def delete_match(match_id: int) -> None:
     with get_connection() as conn:
         conn.execute("DELETE FROM matches WHERE id = ?", (match_id,))
         conn.commit()
+
+
+def get_comparable_teams() -> list[dict[str, Any]]:
+    """Mengambil daftar tim dari tabel klasemen terbaru untuk fitur Bandingkan 2 Tim."""
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT ls.id, ls.league_id, ls.rank, ls.team_name, ls.played, ls.wins,
+                   ls.draws, ls.losses, ls.goals, ls.goal_diff, ls.points,
+                   l.league_name, l.season
+            FROM league_standings ls
+            JOIN leagues l ON l.id = ls.league_id
+            ORDER BY ls.league_id DESC, ls.rank ASC
+            """
+        ).fetchall()
+    seen: set[tuple[str, str, str]] = set()
+    teams: list[dict[str, Any]] = []
+    for r in rows:
+        item = dict(r)
+        key = (
+            (item.get("team_name") or "").strip().lower(),
+            (item.get("league_name") or "").strip().lower(),
+            (item.get("season") or "").strip().lower(),
+        )
+        if not key[0] or key in seen:
+            continue
+        seen.add(key)
+        item["label"] = f"{item['team_name']} — {item['league_name']} ({item['season']})"
+        teams.append(item)
+    return teams

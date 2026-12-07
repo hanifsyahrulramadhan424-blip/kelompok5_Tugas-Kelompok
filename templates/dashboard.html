@@ -433,6 +433,52 @@
 </div>
 {% endif %}
 
+{% if compare_teams and compare_teams|length >= 2 %}
+<!-- Bandingkan 2 Tim (Head-to-Head Klasemen) -->
+<div class="modern-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <span class="section-icon" style="background: #e0e7ff; color: #374df5;">
+        <i class="bi bi-arrows-angle-contract"></i>
+      </span>
+      <div>
+        <h5 class="fw-bold mb-0">Bandingkan 2 Tim (Head-to-Head Klasemen)</h5>
+        <div class="text-muted small">Pilih dua tim dari hasil scraping klasemen untuk melihat perbandingan langsung</div>
+      </div>
+    </div>
+    <button class="btn btn-sm btn-outline-primary rounded-pill px-3" type="button" data-bs-toggle="collapse" data-bs-target="#compareTeamsCollapse" aria-expanded="true">
+      <i class="bi bi-sliders me-1"></i>Tampilkan / Sembunyikan
+    </button>
+  </div>
+
+  <div class="collapse show" id="compareTeamsCollapse">
+    <div class="row g-3 align-items-center mb-3">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold text-primary mb-1">Tim A (Biru)</label>
+        <select id="compareTeamA" class="form-select form-select-sm rounded-pill px-3">
+          {% for t in compare_teams %}
+          <option value="{{ loop.index0 }}" {% if loop.index0 == 0 %}selected{% endif %}>#{{ t.rank }} {{ t.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 text-center">
+        <span class="badge rounded-pill bg-dark px-3 py-2 font-mono">VS</span>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold text-danger mb-1">Tim B (Merah)</label>
+        <select id="compareTeamB" class="form-select form-select-sm rounded-pill px-3">
+          {% for t in compare_teams %}
+          <option value="{{ loop.index0 }}" {% if loop.index0 == 1 %}selected{% endif %}>#{{ t.rank }} {{ t.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div id="compareResultBox" class="p-3 rounded-4 bg-light border"></div>
+  </div>
+</div>
+{% endif %}
+
 <!-- Riwayat Data Liga & Klasemen -->
 <div class="modern-card p-4 mb-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
@@ -860,6 +906,73 @@
 
     bindHeaderFilterMenu(sourceMenu, sourceBtn, (val) => { selectedSrc = val; applyMatchFilter(); });
     if (topSearch) topSearch.addEventListener('input', applyMatchFilter);
+  })();
+
+  // Widget Bandingkan 2 Tim (Head-to-Head Klasemen)
+  (function initCompareTeams() {
+    const teams = {{ (compare_teams or []) | tojson }};
+    const selA = document.getElementById('compareTeamA');
+    const selB = document.getElementById('compareTeamB');
+    const box = document.getElementById('compareResultBox');
+    if (!selA || !selB || !box || teams.length < 2) return;
+
+    const toNum = (v) => {
+      const m = String(v ?? '').match(/-?\d+/);
+      return m ? parseInt(m[0], 10) : 0;
+    };
+
+    function renderComparison() {
+      const a = teams[parseInt(selA.value, 10)] || teams[0];
+      const b = teams[parseInt(selB.value, 10)] || teams[1];
+      const metrics = [
+        { label: 'Poin (PTS)', va: a.points, vb: b.points, na: toNum(a.points), nb: toNum(b.points), lowerBetter: false },
+        { label: 'Posisi Klasemen', va: '#' + a.rank, vb: '#' + b.rank, na: toNum(a.rank), nb: toNum(b.rank), lowerBetter: true },
+        { label: 'Menang (W)', va: a.wins, vb: b.wins, na: toNum(a.wins), nb: toNum(b.wins), lowerBetter: false },
+        { label: 'Seri (D)', va: a.draws, vb: b.draws, na: toNum(a.draws), nb: toNum(b.draws), lowerBetter: false },
+        { label: 'Kalah (L)', va: a.losses, vb: b.losses, na: toNum(a.losses), nb: toNum(b.losses), lowerBetter: true },
+        { label: 'Selisih Gol (DIFF)', va: a.goal_diff, vb: b.goal_diff, na: toNum(a.goal_diff), nb: toNum(b.goal_diff), lowerBetter: false },
+      ];
+
+      let html = `
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <div>
+            <div class="fw-bold text-primary">${a.team_name}</div>
+            <div class="text-muted small">${a.league_name} (${a.season}) &bull; Main: ${a.played} &bull; Gol: ${a.goals}</div>
+          </div>
+          <div class="text-end">
+            <div class="fw-bold text-danger">${b.team_name}</div>
+            <div class="text-muted small">${b.league_name} (${b.season}) &bull; Main: ${b.played} &bull; Gol: ${b.goals}</div>
+          </div>
+        </div>
+        <div class="d-flex flex-column gap-2">
+      `;
+      metrics.forEach(m => {
+        const sum = Math.abs(m.na) + Math.abs(m.nb);
+        const pctA = sum > 0 ? Math.round((Math.abs(m.na) / sum) * 100) : 50;
+        const pctB = 100 - pctA;
+        const winA = m.lowerBetter ? (m.na < m.nb) : (m.na > m.nb);
+        const winB = m.lowerBetter ? (m.nb < m.na) : (m.nb > m.na);
+        html += `
+          <div>
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="font-mono ${winA ? 'fw-bold text-primary' : 'text-muted'}">${m.va}</span>
+              <span class="fw-semibold text-secondary">${m.label}</span>
+              <span class="font-mono ${winB ? 'fw-bold text-danger' : 'text-muted'}">${m.vb}</span>
+            </div>
+            <div style="height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; display: flex;">
+              <div style="width: ${pctA}%; background: linear-gradient(90deg, #374df5, #06b6d4);"></div>
+              <div style="width: ${pctB}%; background: linear-gradient(90deg, #fb7185, #f43f5e);"></div>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      box.innerHTML = html;
+    }
+
+    selA.addEventListener('change', renderComparison);
+    selB.addEventListener('change', renderComparison);
+    renderComparison();
   })();
 </script>
 {% endblock %}

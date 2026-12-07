@@ -26,6 +26,7 @@ from src.database import (
     delete_match,
     get_all_leagues,
     get_all_matches,
+    get_comparable_teams,
     get_connection,
     get_dashboard_summary,
     get_hall_of_fame,
@@ -132,6 +133,7 @@ def dashboard():
         leagues=leagues,
         matches=matches,
         hall_of_fame=get_hall_of_fame(5),
+        compare_teams=get_comparable_teams(),
         device_status=device_status,
         web_status=web_status,
     )
