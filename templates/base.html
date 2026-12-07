@@ -379,13 +379,106 @@
       font-size: 0.92rem;
     }
 
-    /* Auth Page Background */
+    /* Auth Page Background & Accessibility Focus */
     .auth-wrapper {
       min-height: 100vh;
-      background:
-        radial-gradient(circle at 18% 20%, rgba(55, 77, 245, 0.42) 0%, transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.25) 0%, transparent 42%),
-        linear-gradient(160deg, #050811 0%, #0b1224 55%, #111c3a 100%);
+      background-color: #f4f6fb;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(55, 77, 245, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 86%, rgba(15, 23, 42, 0.05) 0%, transparent 40%);
+    }
+    .auth-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      box-shadow: 0 18px 42px -16px rgba(15, 23, 42, 0.12);
+    }
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.32rem 0.78rem;
+      border-radius: 999px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #3730a3;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .auth-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #0b1120;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .auth-subtitle {
+      font-size: 0.92rem;
+      font-weight: 400;
+      color: #475569;
+      line-height: 1.45;
+    }
+    .auth-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 0.4rem;
+    }
+    .auth-input-group {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 13px;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .auth-input-group:focus-within {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 4px rgba(55, 77, 245, 0.22);
+    }
+    .auth-input-group .input-group-text {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      padding: 0.68rem 0.55rem 0.68rem 0.9rem;
+    }
+    .auth-input-group:focus-within .input-group-text {
+      color: var(--brand-primary);
+    }
+    .auth-input-group .form-control {
+      border: none;
+      background: transparent;
+      box-shadow: none !important;
+      padding: 0.68rem 0.9rem 0.68rem 0.25rem;
+      color: #0f172a;
+      font-size: 0.93rem;
+    }
+    .auth-input-group .form-control::placeholder {
+      color: #94a3b8;
+    }
+    .auth-demo-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 500;
+    }
+    .auth-disclaimer {
+      font-size: 0.72rem;
+      color: #64748b;
+      line-height: 1.45;
+    }
+    a:focus-visible,
+    button:focus-visible,
+    .btn:focus-visible {
+      outline: 3px solid rgba(55, 77, 245, 0.48) !important;
+      outline-offset: 2px;
     }
 
     footer.app-footer {
@@ -409,7 +502,7 @@
         </span>
         <div class="lh-sm">
           <div class="brand-title">SofaScore Scraper</div>
-          <div class="brand-subtitle">Mobile &amp; Web Analytics</div>
+          <div class="brand-subtitle">Mobile &amp; Web Analytics &bull; Kelompok 5</div>
         </div>
       </a>
       <div class="d-flex align-items-center gap-2 gap-md-3">
@@ -446,8 +539,13 @@
   {% if session.get('user_id') %}
   <footer class="app-footer py-3">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <span><i class="bi bi-cpu me-1" style="color: var(--brand-primary);"></i>SofaScore Hybrid Scraper &bull; Python + uiautomator2 + Playwright + Flask</span>
-      <span class="badge rounded-pill bg-light text-secondary border px-3 py-1">SQLite &amp; CSV Ready</span>
+      <span>
+        <i class="bi bi-cpu me-1" style="color: var(--brand-primary);"></i>
+        <strong>Kelompok 5</strong> &bull; SofaScore Hybrid Scraper (Python + uiautomator2 + Playwright + Flask)
+      </span>
+      <span class="text-muted" style="font-size: 0.76rem;">
+        Aset logo &amp; sumber data pihak ketiga milik SofaScore &bull; Bukan aplikasi resmi SofaScore
+      </span>
     </div>
   </footer>
   {% endif %}
