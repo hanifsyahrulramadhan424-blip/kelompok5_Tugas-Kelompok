@@ -313,32 +313,32 @@ def export_csv(table_name: str):
     )
 
 
-@app.context_processor
-def inject_logo_helpers():
-    palette = [
-        "linear-gradient(135deg, #374df5, #2563eb)",
-        "linear-gradient(135deg, #0ea5e9, #0284c7)",
-        "linear-gradient(135deg, #10b981, #059669)",
-        "linear-gradient(135deg, #f59e0b, #d97706)",
-        "linear-gradient(135deg, #f43f5e, #e11d48)",
-        "linear-gradient(135deg, #8b5cf6, #6d28d9)",
-        "linear-gradient(135deg, #14b8a6, #0f766e)",
-        "linear-gradient(135deg, #ec4899, #be185d)",
-    ]
+_LOGO_PALETTE = [
+    "linear-gradient(135deg, #374df5, #2563eb)",
+    "linear-gradient(135deg, #0ea5e9, #0284c7)",
+    "linear-gradient(135deg, #10b981, #059669)",
+    "linear-gradient(135deg, #f59e0b, #d97706)",
+    "linear-gradient(135deg, #f43f5e, #e11d48)",
+    "linear-gradient(135deg, #8b5cf6, #6d28d9)",
+    "linear-gradient(135deg, #14b8a6, #0f766e)",
+    "linear-gradient(135deg, #ec4899, #be185d)",
+]
 
-    def entity_initials(name: str) -> str:
-        words = [w for w in re.sub(r"[^A-Za-z0-9\s]", " ", name or "").split() if w]
-        if not words:
-            return "?"
-        if len(words) == 1:
-            return words[0][:2].upper()
-        return (words[0][0] + words[1][0]).upper()
 
-    def entity_accent(name: str) -> str:
-        val = sum(ord(ch) for ch in (name or "x").lower())
-        return palette[val % len(palette)]
+@app.template_global()
+def entity_initials(name: str) -> str:
+    words = [w for w in re.sub(r"[^A-Za-z0-9\s]", " ", name or "").split() if w]
+    if not words:
+        return "?"
+    if len(words) == 1:
+        return words[0][:2].upper()
+    return (words[0][0] + words[1][0]).upper()
 
-    return {"entity_initials": entity_initials, "entity_accent": entity_accent}
+
+@app.template_global()
+def entity_accent(name: str) -> str:
+    val = sum(ord(ch) for ch in (name or "x").lower())
+    return _LOGO_PALETTE[val % len(_LOGO_PALETTE)]
 
 
 @app.route("/logos/refresh", methods=["POST"])
