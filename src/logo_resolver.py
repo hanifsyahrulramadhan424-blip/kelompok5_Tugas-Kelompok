@@ -10,6 +10,7 @@ Strategi resolusi:
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import json
 from pathlib import Path
@@ -83,11 +84,23 @@ KNOWN_TEAM_ALIASES: dict[str, str] = {
     "wolves": "Wolverhampton Wanderers",
     "newcastle": "Newcastle United",
     "west ham": "West Ham United",
+    "west brom": "West Bromwich Albion",
     "brighton": "Brighton & Hove Albion",
+    "bournemouth": "AFC Bournemouth",
+    "forest": "Nottingham Forest",
     "nottm forest": "Nottingham Forest",
     "nottingham": "Nottingham Forest",
     "leicester": "Leicester City",
     "ipswich": "Ipswich Town",
+    "cardiff": "Cardiff City",
+    "coventry": "Coventry City",
+    "hull": "Hull City",
+    "leeds": "Leeds United",
+    "norwich": "Norwich City",
+    "oviedo": "Real Oviedo",
+    "sheffield utd": "Sheffield United",
+    "stoke": "Stoke City",
+    "swansea": "Swansea City",
     "celta": "Celta Vigo",
     "athletic club": "Athletic Bilbao",
     "ath bilbao": "Athletic Bilbao",

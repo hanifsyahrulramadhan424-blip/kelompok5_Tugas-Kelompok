@@ -8,7 +8,7 @@ import sqlite3
 from typing import Any
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from src.logo_resolver import resolve_logo
+from src.logo_resolver import prefetch_missing_logos, resolve_logo
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
