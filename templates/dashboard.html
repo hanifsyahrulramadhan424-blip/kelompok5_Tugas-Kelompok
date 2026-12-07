@@ -445,6 +445,7 @@
     <div class="d-flex flex-wrap align-items-center gap-2">
       <input type="search" id="leagueSearch" class="form-control form-control-sm search-pill-input" style="width: 210px;" placeholder="Cari liga...">
       <div class="btn-group btn-group-sm">
+        <a href="{{ url_for('export_excel') }}" class="btn btn-success"><i class="bi bi-file-earmark-excel me-1"></i>Excel (.xlsx)</a>
         <a href="{{ url_for('export_csv', table_name='leagues') }}" class="btn btn-outline-success"><i class="bi bi-download me-1"></i>Liga</a>
         <a href="{{ url_for('export_csv', table_name='league_standings') }}" class="btn btn-outline-success">Klasemen</a>
         <a href="{{ url_for('export_csv', table_name='league_top_players') }}" class="btn btn-outline-success">Top Pemain</a>

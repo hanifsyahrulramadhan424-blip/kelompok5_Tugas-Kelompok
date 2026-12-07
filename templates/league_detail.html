@@ -8,15 +8,18 @@
     <i class="bi bi-arrow-left me-1"></i>Kembali ke Dashboard
   </a>
   <div class="btn-group btn-group-sm">
-    <a href="{{ url_for('export_csv', table_name='league_standings', league_id=league.id) }}" class="btn btn-success">
-      <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export Klasemen CSV
+    <a href="{{ url_for('export_excel', league_id=league.id) }}" class="btn btn-success">
+      <i class="bi bi-file-earmark-excel me-1"></i>Export Excel (.xlsx)
+    </a>
+    <a href="{{ url_for('export_csv', table_name='league_standings', league_id=league.id) }}" class="btn btn-outline-success">
+      <i class="bi bi-file-earmark-spreadsheet me-1"></i>Klasemen CSV
     </a>
     <a href="{{ url_for('export_csv', table_name='league_top_players', league_id=league.id) }}" class="btn btn-outline-success">
-      <i class="bi bi-award me-1"></i>Export Top Pemain CSV
+      <i class="bi bi-award me-1"></i>Top Pemain CSV
     </a>
     {% if matches %}
     <a href="{{ url_for('export_csv', table_name='matches', league_id=league.id) }}" class="btn btn-outline-success">
-      <i class="bi bi-calendar-check me-1"></i>Export Laga CSV
+      <i class="bi bi-calendar-check me-1"></i>Laga CSV
     </a>
     {% endif %}
   </div>

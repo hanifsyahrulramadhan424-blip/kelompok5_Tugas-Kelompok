@@ -313,6 +313,56 @@ def export_csv(table_name: str):
     )
 
 
+@app.route("/export-excel")
+@login_required
+def export_excel():
+    """Ekspor multi-sheet ke Microsoft Excel (.xlsx) untuk seluruh data atau spesifik 1 liga."""
+    from openpyxl.styles import Font, PatternFill
+
+    league_id = request.args.get("league_id", type=int)
+    if league_id is not None:
+        sheets = [
+            ("Info Liga", "SELECT * FROM leagues WHERE id = ?", [league_id]),
+            ("Klasemen", "SELECT * FROM league_standings WHERE league_id = ? ORDER BY rank ASC", [league_id]),
+            ("Top Pemain", "SELECT * FROM league_top_players WHERE league_id = ? ORDER BY category, rank ASC", [league_id]),
+            ("Pertandingan", "SELECT * FROM matches WHERE league_id = ? ORDER BY id DESC", [league_id]),
+        ]
+        filename = f"sofascore_liga_{league_id}.xlsx"
+    else:
+        sheets = [
+            ("Leagues", "SELECT * FROM leagues ORDER BY id DESC", []),
+            ("Standings", "SELECT * FROM league_standings ORDER BY league_id DESC, rank ASC", []),
+            ("Top Players", "SELECT * FROM league_top_players ORDER BY league_id DESC, category, rank ASC", []),
+            ("Matches", "SELECT * FROM matches ORDER BY id DESC", []),
+            ("Match Stats", "SELECT * FROM match_stats ORDER BY match_id DESC, id ASC", []),
+            ("Player Stats", "SELECT * FROM player_stats ORDER BY match_id DESC, id ASC", []),
+        ]
+        filename = "sofascore_all_data.xlsx"
+
+    output = io.BytesIO()
+    header_fill = PatternFill(start_color="1E3A8A", end_color="1E3A8A", fill_type="solid")
+    header_font = Font(color="FFFFFF", bold=True)
+
+    with get_connection() as conn, pd.ExcelWriter(output, engine="openpyxl") as writer:
+        for sheet_name, query, params in sheets:
+            df = pd.read_sql_query(query, conn, params=params)
+            df.to_excel(writer, sheet_name=sheet_name[:31], index=False)
+            ws = writer.sheets[sheet_name[:31]]
+            for cell in ws[1]:
+                cell.fill = header_fill
+                cell.font = header_font
+            for col in ws.columns:
+                max_len = max((len(str(c.value or "")) for c in col), default=8)
+                ws.column_dimensions[col[0].column_letter].width = min(max(max_len + 3, 10), 42)
+
+    output.seek(0)
+    return Response(
+        output.getvalue(),
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
 _LOGO_PALETTE = [
     "linear-gradient(135deg, #374df5, #2563eb)",
     "linear-gradient(135deg, #0ea5e9, #0284c7)",
