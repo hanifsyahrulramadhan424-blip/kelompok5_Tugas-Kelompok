@@ -628,10 +628,21 @@ def _read_top3_from_player_stats_table(page, col_patterns: list[str], category_n
     clicked_idx = page.evaluate(
         """(patterns) => {
             const headers = Array.from(document.querySelectorAll('table thead th'));
-            for (let i = 0; i < headers.length; i++) {
-                const txt = (headers[i].innerText || '').trim().toLowerCase();
-                for (const pat of patterns) {
-                    if (txt === pat || txt.includes(pat)) {
+            // Prioritas 1: cocok persis (mis. 'goals' bukan 'expected goals (xg)')
+            for (const pat of patterns) {
+                for (let i = 0; i < headers.length; i++) {
+                    const txt = (headers[i].innerText || '').trim().toLowerCase();
+                    if (txt === pat) {
+                        headers[i].click();
+                        return i;
+                    }
+                }
+            }
+            // Prioritas 2: contains (mis. 'average sofascore...')
+            for (const pat of patterns) {
+                for (let i = 0; i < headers.length; i++) {
+                    const txt = (headers[i].innerText || '').trim().toLowerCase();
+                    if (txt.includes(pat) && !txt.includes('expected')) {
                         headers[i].click();
                         return i;
                     }
@@ -783,49 +794,57 @@ def _extract_league_top_players_web(page) -> list[dict[str, Any]]:
     # Ambil fallback Pemain Terbaik dari halaman Overview lebih dulu sebelum pindah tab
     fallback_best = _extract_best_players_fallback_web(page)
 
-    # Klik tab 'Stats' (atau langsung ubah hash SPA ke '#...,tab:stats' agar pasti berpindah tab)
+    # Klik tab 'Stats' yang terlihat di sebelah tab 'Standings'/'Details' hingga tabel 'Player stats' ter-render
     stats_loaded = False
     for attempt in range(3):
         try:
             page.evaluate("window.scrollTo(0, 0)")
-            time.sleep(0.3)
+            time.sleep(0.4)
 
-            # Prioritas 1: klik link <a href*="tab:stats"> atau <button>Stats</button> lalu pastikan hash SPA berpindah
-            stats_href = page.evaluate(
+            # Cari tombol/tab 'Stats' yang visible di bar tab utama (sejajar dengan 'Standings' / 'Details')
+            clicked_tab = page.evaluate(
                 """() => {
-                    const a = Array.from(document.querySelectorAll('a')).find(
-                        el => /^stats$/i.test((el.innerText || '').trim()) && (el.getAttribute('href') || '').includes('tab:stats')
-                    );
-                    if (a) {
-                        a.click();
-                        return a.getAttribute('href');
+                    const candidates = Array.from(document.querySelectorAll('button, a, div[role="tab"]'))
+                        .filter(el => {
+                            const txt = (el.innerText || '').trim();
+                            if (!/^(Stats|Statistik)$/i.test(txt)) return false;
+                            const r = el.getBoundingClientRect();
+                            return r.width > 20 && r.height > 15;
+                        });
+                    // Utamakan yang satu grup dengan Standings / Details
+                    let target = candidates.find(el => {
+                        const parentTxt = (el.parentElement?.parentElement?.innerText || el.parentElement?.innerText || '');
+                        return /standings|klasemen|details|rincian/i.test(parentTxt);
+                    }) || candidates[0];
+                    if (target) {
+                        target.scrollIntoView({ block: 'center' });
+                        target.click();
+                        return true;
                     }
-                    return '';
+                    return false;
                 }"""
             )
-            btn = page.locator("button").filter(has_text=re.compile(r"^Stats$", re.I))
-            if btn.count() > 0:
-                try:
+            if not clicked_tab:
+                btn = page.locator("button:visible, a:visible").filter(has_text=re.compile(r"^(Stats|Statistik)$", re.I))
+                if btn.count() > 0:
+                    btn.first.scroll_into_view_if_needed()
                     btn.first.click(timeout=3000)
-                except Exception:
-                    pass
-            if stats_href and "tab:stats" not in (page.url or ""):
-                page.evaluate("(h) => { window.location.hash = h; }", stats_href)
-            elif "tab:stats" not in (page.url or ""):
-                cur_hash = page.evaluate("() => window.location.hash || ''")
-                if cur_hash.startswith("#"):
-                    clean_h = re.sub(r",?tab:[^,]+", "", cur_hash)
-                    page.evaluate("(h) => { window.location.hash = h; }", f"{clean_h},tab:stats")
-                else:
-                    page.evaluate("() => { window.location.hash = '#tab:stats'; }")
 
-            time.sleep(3.0)
-            for _ in range(6):
-                has_table = page.evaluate("() => document.querySelectorAll('table tbody tr').length > 0")
+            time.sleep(2.5)
+            for _ in range(5):
+                has_table = page.evaluate(
+                    """() => {
+                        const tables = Array.from(document.querySelectorAll('table'));
+                        return tables.some(t => {
+                            const thTxt = Array.from(t.querySelectorAll('thead th')).map(h => h.innerText || '').join(' ');
+                            return /goals|assists|sofascore|rating/i.test(thTxt) && t.querySelectorAll('tbody tr').length > 0;
+                        });
+                    }"""
+                )
                 if has_table:
                     stats_loaded = True
                     break
-                page.mouse.wheel(0, 650)
+                page.mouse.wheel(0, 500)
                 time.sleep(0.5)
             if stats_loaded:
                 break
@@ -846,7 +865,7 @@ def _extract_league_top_players_web(page) -> list[dict[str, Any]]:
 
     # 1. Pemain Terbaik Musim Ini (Rating), 2. Top Scorer (Gol), 3. Top Assist — semua ada di tab 'General'
     best_from_table = _read_top3_from_player_stats_table(
-        page, ["average sofascore rating", "rating"], "Pemain Terbaik Musim Ini (Rating)"
+        page, ["average sofascore rating", "average sofascore", "sofascore", "rating"], "Pemain Terbaik Musim Ini (Rating)"
     )
     results.extend(best_from_table if best_from_table else fallback_best)
     results.extend(
