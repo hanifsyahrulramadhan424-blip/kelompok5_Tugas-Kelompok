@@ -150,21 +150,21 @@ def _extract_header_from_dom(page, ld_data: dict[str, Any]) -> dict[str, str]:
             // Cari skor besar di bagian atas halaman (HANYA tanda '-', BUKAN ':' yang merupakan jam kick-off)
             let scoreText = '';
             const spans = Array.from(document.querySelectorAll('span, div, bdi'))
-                .filter(el => el.children.length === 0 && el.getBoundingClientRect().top < 400 && el.getBoundingClientRect().top > 80);
+                .filter(el => el.children.length === 0 && el.getBoundingClientRect().top < 600 && el.getBoundingClientRect().top > 40);
             const texts = spans.map(el => ({
                 t: (el.innerText || '').trim(),
                 rect: el.getBoundingClientRect(),
                 fs: parseFloat(getComputedStyle(el).fontSize) || 0
             })).filter(x => x.t.length > 0 && x.t.length <= 20);
 
-            // Prioritas 1: tanda '-' berukuran besar (font >= 20px) dengan dua angka skor sejajar kiri & kanan
-            const dashes = texts.filter(x => x.t === '-' || x.t === '–').sort((a, b) => b.fs - a.fs);
+            // Prioritas 1: tanda '-' berukuran besar dengan dua angka skor sejajar kiri & kanan
+            const dashes = texts.filter(x => x.t === '-' || x.t === '–' || x.t === '—').sort((a, b) => b.fs - a.fs);
             for (const dash of dashes) {
                 const sameRow = texts.filter(x =>
-                    Math.abs(x.rect.top - dash.rect.top) < 20
-                    && Math.abs(x.rect.left - dash.rect.left) < 120
+                    Math.abs(x.rect.top - dash.rect.top) < 28
+                    && Math.abs(x.rect.left - dash.rect.left) < 220
                     && /^\\d{1,2}$/.test(x.t)
-                    && x.fs >= 18
+                    && x.fs >= 16
                 ).sort((a, b) => a.rect.left - b.rect.left);
                 if (sameRow.length >= 2) {
                     scoreText = String(parseInt(sameRow[0].t, 10)) + ' - ' + String(parseInt(sameRow[sameRow.length - 1].t, 10));
@@ -172,13 +172,30 @@ def _extract_header_from_dom(page, ld_data: dict[str, Any]) -> dict[str, str]:
                 }
             }
 
-            // Prioritas 2: teks gabungan seperti "4 - 2" (bukan "02:00")
+            // Prioritas 2: teks gabungan seperti "4 - 2" pada leaf node
             if (!scoreText) {
                 for (const item of texts) {
-                    if (/^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$/.test(item.t)) {
-                        const p = item.t.split(/\\s*[-–]\\s*/);
+                    if (/^\\d{1,2}\\s*[-–—]\\s*\\d{1,2}$/.test(item.t)) {
+                        const p = item.t.split(/\\s*[-–—]\\s*/);
                         scoreText = String(parseInt(p[0], 10)) + ' - ' + String(parseInt(p[1], 10));
                         break;
+                    }
+                }
+            }
+
+            // Prioritas 3: container skor kecil (<= 5 child) berisi pola "2 - 4" atau "2\\n-\\n4" dengan font besar
+            if (!scoreText) {
+                const containers = Array.from(document.querySelectorAll('div, span'))
+                    .filter(el => el.children.length >= 1 && el.children.length <= 5 && el.getBoundingClientRect().top < 580 && el.getBoundingClientRect().top > 40);
+                for (const el of containers) {
+                    const txt = (el.innerText || '').replace(/\\s+/g, ' ').trim();
+                    const m = txt.match(/^(\\d{1,2})\\s*[-–—]\\s*(\\d{1,2})$/);
+                    if (m) {
+                        const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
+                        if (fs >= 16 || el.querySelector('span')) {
+                            scoreText = String(parseInt(m[1], 10)) + ' - ' + String(parseInt(m[2], 10));
+                            break;
+                        }
                     }
                 }
             }
@@ -728,20 +745,27 @@ def _extract_league_top_players_web(page) -> list[dict[str, Any]]:
     # Ambil fallback Pemain Terbaik dari halaman Overview lebih dulu sebelum pindah tab
     fallback_best = _extract_best_players_fallback_web(page)
 
-    # Klik tombol tab 'Stats' dengan retry hingga tabel 'Player stats' ter-render
+    # Klik tombol tab 'Stats' / 'Player stats' dengan retry hingga tabel 'Player stats' ter-render
     stats_loaded = False
     for attempt in range(3):
         try:
-            btn = page.locator("button").filter(has_text=re.compile(r"^Stats$", re.I))
+            page.evaluate("window.scrollTo(0, 0)")
+            time.sleep(0.3)
+            btn = page.locator("button, a, div[role='tab']").filter(
+                has_text=re.compile(r"^(Stats|Player stats|Statistik|Stat)$", re.I)
+            )
             if btn.count() > 0:
+                btn.first.scroll_into_view_if_needed()
                 btn.first.click()
                 time.sleep(2.5)
-            for _ in range(3):
-                page.mouse.wheel(0, 600)
-                time.sleep(0.4)
-            has_table = page.evaluate("() => document.querySelectorAll('table tbody tr').length > 0")
-            if has_table:
-                stats_loaded = True
+            for _ in range(6):
+                has_table = page.evaluate("() => document.querySelectorAll('table tbody tr').length > 0")
+                if has_table:
+                    stats_loaded = True
+                    break
+                page.mouse.wheel(0, 650)
+                time.sleep(0.5)
+            if stats_loaded:
                 break
         except Exception:
             time.sleep(1.0)
@@ -885,6 +909,12 @@ def scrape_sofascore_league_web(url: str, match_limit: int = 2, team_filter: str
                         scraped_matches.append(m_data)
                     except Exception:
                         continue
+
+            if league_name == "Unknown League" and not standings and not top_players and not scraped_matches:
+                raise RuntimeError(
+                    "Halaman SofaScore tidak memuat data liga (kemungkinan dibatasi oleh proteksi anti-bot pada IP server cloud). "
+                    "Silakan jalankan scraping dari aplikasi lokal atau gunakan Mode Mobile Android."
+                )
 
             return {
                 "league_name": league_name,
