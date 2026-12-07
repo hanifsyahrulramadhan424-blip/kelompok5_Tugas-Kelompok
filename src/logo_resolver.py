@@ -382,3 +382,53 @@ def resolve_logo(
             ),
         )
     return best
+
+
+def prefetch_missing_logos(conn: sqlite3.Connection, items: list[tuple[str, str]]) -> None:
+    """Mengambil dan menyimpan logo secara paralel untuk daftar (entity_type, name) yang belum ada di cache."""
+    unique_pending: dict[tuple[str, str], str] = {}
+    for entity_type, raw_name in items:
+        cleaned = clean_entity_name(raw_name, entity_type=entity_type)
+        key = normalize_key(cleaned, entity_type=entity_type)
+        if not key or cleaned in {"-", "Unknown League", "Unknown Home", "Unknown Away"}:
+            continue
+        if (entity_type, key) in unique_pending:
+            continue
+        cached = conn.execute(
+            "SELECT logo_path, remote_url FROM entity_logos WHERE entity_type = ? AND normalized_key = ?",
+            (entity_type, key),
+        ).fetchone()
+        if cached:
+            c_path = cached["logo_path"] or ""
+            if c_path and (BASE_DIR / c_path.lstrip("/")).exists():
+                continue
+        unique_pending[(entity_type, key)] = cleaned
+
+    if not unique_pending:
+        return
+
+    def _worker(task: tuple[tuple[str, str], str]) -> tuple[str, str, str, str, str]:
+        (etype, k), display = task
+        remote = _lookup_remote_logo(display, entity_type=etype)
+        if not remote:
+            return etype, k, display, "", ""
+        local_p, remote_u = _download_logo_to_static(remote, etype, k)
+        return etype, k, display, local_p, remote_u
+
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for etype, k, display, local_p, remote_u in pool.map(_worker, unique_pending.items()):
+            if local_p or remote_u:
+                conn.execute(
+                    """
+                    INSERT INTO entity_logos (entity_type, normalized_key, display_name, logo_path, remote_url, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(entity_type, normalized_key) DO UPDATE SET
+                        display_name = excluded.display_name,
+                        logo_path = CASE WHEN excluded.logo_path != '' THEN excluded.logo_path ELSE entity_logos.logo_path END,
+                        remote_url = CASE WHEN excluded.remote_url != '' THEN excluded.remote_url ELSE entity_logos.remote_url END,
+                        updated_at = excluded.updated_at
+                    """,
+                    (etype, k, display, local_p, remote_u, now_str),
+                )
+

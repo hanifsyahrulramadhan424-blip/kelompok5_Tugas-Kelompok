@@ -458,31 +458,52 @@ def backfill_missing_logos() -> dict[str, int]:
     """Mengisi otomatis logo liga & tim yang masih kosong pada database yang sudah ada."""
     updated = {"leagues": 0, "teams": 0, "matches": 0}
     with get_connection() as conn:
-        for row in conn.execute("SELECT id, league_name, logo_url FROM leagues").fetchall():
+        leagues_rows = conn.execute("SELECT id, league_name, logo_url FROM leagues").fetchall()
+        standings_rows = conn.execute("SELECT id, team_name, logo_url FROM league_standings").fetchall()
+        matches_rows = conn.execute(
+            "SELECT id, tournament, tournament_logo, home_team, home_logo, away_team, away_logo FROM matches"
+        ).fetchall()
+
+        pending_items: list[tuple[str, str]] = []
+        for row in leagues_rows:
             if not row["logo_url"]:
-                logo = resolve_logo(conn, row["league_name"], entity_type="league", allow_remote=True)
+                pending_items.append(("league", row["league_name"]))
+        for row in standings_rows:
+            if not row["logo_url"]:
+                pending_items.append(("team", row["team_name"]))
+        for row in matches_rows:
+            if not row["tournament_logo"]:
+                pending_items.append(("league", row["tournament"]))
+            if not row["home_logo"]:
+                pending_items.append(("team", row["home_team"]))
+            if not row["away_logo"]:
+                pending_items.append(("team", row["away_team"]))
+
+        prefetch_missing_logos(conn, pending_items)
+
+        for row in leagues_rows:
+            if not row["logo_url"]:
+                logo = resolve_logo(conn, row["league_name"], entity_type="league", allow_remote=False)
                 if logo:
                     conn.execute("UPDATE leagues SET logo_url = ? WHERE id = ?", (logo, row["id"]))
                     updated["leagues"] += 1
 
-        for row in conn.execute("SELECT id, team_name, logo_url FROM league_standings").fetchall():
+        for row in standings_rows:
             if not row["logo_url"]:
-                logo = resolve_logo(conn, row["team_name"], entity_type="team", allow_remote=True)
+                logo = resolve_logo(conn, row["team_name"], entity_type="team", allow_remote=False)
                 if logo:
                     conn.execute("UPDATE league_standings SET logo_url = ? WHERE id = ?", (logo, row["id"]))
                     updated["teams"] += 1
 
-        for row in conn.execute(
-            "SELECT id, tournament, tournament_logo, home_team, home_logo, away_team, away_logo FROM matches"
-        ).fetchall():
+        for row in matches_rows:
             t_logo = row["tournament_logo"] or resolve_logo(
-                conn, row["tournament"], entity_type="league", allow_remote=True
+                conn, row["tournament"], entity_type="league", allow_remote=False
             )
             h_logo = row["home_logo"] or resolve_logo(
-                conn, row["home_team"], entity_type="team", allow_remote=True
+                conn, row["home_team"], entity_type="team", allow_remote=False
             )
             a_logo = row["away_logo"] or resolve_logo(
-                conn, row["away_team"], entity_type="team", allow_remote=True
+                conn, row["away_team"], entity_type="team", allow_remote=False
             )
             if (t_logo != (row["tournament_logo"] or "")) or (h_logo != (row["home_logo"] or "")) or (a_logo != (row["away_logo"] or "")):
                 conn.execute(
