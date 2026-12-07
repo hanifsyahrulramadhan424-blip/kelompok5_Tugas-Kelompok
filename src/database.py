@@ -466,6 +466,8 @@ def _attach_cached_league_logos(conn: sqlite3.Connection, leagues: list[dict[str
 
 def _attach_cached_match_logos(conn: sqlite3.Connection, matches: list[dict[str, Any]]) -> None:
     for item in matches:
+        item["home_score"] = normalize_score(item.get("home_score"))
+        item["away_score"] = normalize_score(item.get("away_score"))
         if not item.get("tournament_logo"):
             item["tournament_logo"] = resolve_logo(
                 conn, item.get("tournament", ""), entity_type="league", allow_remote=False
