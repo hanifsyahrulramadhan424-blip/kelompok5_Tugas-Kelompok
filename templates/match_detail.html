@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import entity_logo %}
 {% block title %}{{ match.home_team }} vs {{ match.away_team }} — Detail Pertandingan{% endblock %}
 
 {% block extra_css %}
@@ -47,8 +48,9 @@
 <div class="hero-banner p-4 p-md-5 mb-4 text-center">
   <div class="position-relative" style="z-index: 1;">
     <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
-      <span class="badge rounded-pill bg-white bg-opacity-15 text-white px-3 py-2">
-        <i class="bi bi-trophy me-1"></i>{{ match.tournament }}
+      <span class="badge rounded-pill bg-white bg-opacity-15 text-white px-3 py-2 d-inline-flex align-items-center gap-2">
+        {{ entity_logo(match.tournament, match.tournament_logo, size=20) }}
+        <span>{{ match.tournament }}</span>
       </span>
       <span class="badge rounded-pill bg-white bg-opacity-10 text-white-50 px-3 py-2">
         <i class="bi bi-clock me-1"></i>{{ match.match_date }}
@@ -60,18 +62,28 @@
     </div>
 
     <div class="row align-items-center my-3 g-3">
-      <div class="col-4 text-end">
-        <h3 class="fw-bold mb-1 text-white">{{ match.home_team }}</h3>
-        <span class="badge rounded-pill px-3" style="background: var(--brand-primary); color: #fff;">Home</span>
+      <div class="col-4 d-flex flex-column flex-md-row align-items-center justify-content-end gap-3 text-center text-md-end">
+        <div class="order-2 order-md-1">
+          <h3 class="fw-bold mb-1 text-white">{{ match.home_team }}</h3>
+          <span class="badge rounded-pill px-3" style="background: var(--brand-primary); color: #fff;">Home</span>
+        </div>
+        <div class="order-1 order-md-2">
+          {{ entity_logo(match.home_team, match.home_logo, size=58, dark_bg=True) }}
+        </div>
       </div>
       <div class="col-4">
         <div class="d-inline-block px-4 py-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-20">
           <div class="scoreboard-num text-white">{{ match.home_score }} - {{ match.away_score }}</div>
         </div>
       </div>
-      <div class="col-4 text-start">
-        <h3 class="fw-bold mb-1 text-white">{{ match.away_team }}</h3>
-        <span class="badge rounded-pill bg-danger px-3">Away</span>
+      <div class="col-4 d-flex flex-column flex-md-row align-items-center justify-content-start gap-3 text-center text-md-start">
+        <div>
+          {{ entity_logo(match.away_team, match.away_logo, size=58, dark_bg=True) }}
+        </div>
+        <div>
+          <h3 class="fw-bold mb-1 text-white">{{ match.away_team }}</h3>
+          <span class="badge rounded-pill bg-danger px-3">Away</span>
+        </div>
       </div>
     </div>
 
