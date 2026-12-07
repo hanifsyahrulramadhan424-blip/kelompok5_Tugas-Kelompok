@@ -150,6 +150,16 @@ def init_db() -> None:
                 if col_name not in existing_cols:
                     conn.execute(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_def}")
 
+        # Bersihkan skor yang sempat tersimpan dengan nol di depan (mis. '03' -> '3', '00' -> '0')
+        for row in conn.execute("SELECT id, home_score, away_score FROM matches").fetchall():
+            nh = normalize_score(row["home_score"])
+            na = normalize_score(row["away_score"])
+            if nh != row["home_score"] or na != row["away_score"]:
+                conn.execute(
+                    "UPDATE matches SET home_score = ?, away_score = ? WHERE id = ?",
+                    (nh, na, row["id"]),
+                )
+
         # Buat akun default admin jika belum ada
         existing = conn.execute(
             "SELECT id FROM users WHERE username = ?", ("admin",)
@@ -168,6 +178,16 @@ def init_db() -> None:
                 ),
             )
         conn.commit()
+
+
+def normalize_score(value: Any) -> str:
+    """Menghapus angka nol berlebih di depan skor (mis. '03' -> '3', '00' -> '0')."""
+    text = str(value if value is not None else "-").strip()
+    if not text:
+        return "-"
+    if text.isdigit():
+        return str(int(text))
+    return text
 
 
 # --- Manajemen User ---
