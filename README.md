@@ -128,5 +128,5 @@ Buka browser dan akses:
 | :-: | :--- | :--- | :--- |
 | 1 | Hanif Syahrul | *2404010004* | Backend Flask, Mobile & Web Scraper, Database SQLite, Export CSV, Filter Dashboard, MOTM, & Deploy Railway |
 | 2 | Afiq Purwantoro | *2404010019* | Desain UI/UX Dashboard & Template Modern, Aset Visual, & Skrip Auto-Sync GitHub |
-| 3 | Salsabila Luthfia (`alsluthfia`) | *(isi NIM)* | Pengembangan Widget Hall of Fame (*Top 5 Rating Tertinggi* & *Top 5 Pencetak Gol*) di Dashboard |
+| 3 | Salsabila Luthfia (`alsluthfia`) | *2504010038* | Pengembangan Widget Hall of Fame (*Top 5 Rating Tertinggi* & *Top 5 Pencetak Gol*) di Dashboard |
 
