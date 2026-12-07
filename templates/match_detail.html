@@ -5,25 +5,26 @@
 {% block extra_css %}
 <style>
   .scoreboard-num {
-    font-family: 'Space Grotesk', monospace;
-    font-size: 2.85rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: 2.75rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
     line-height: 1;
   }
   .h2h-bar-track {
-    height: 8px;
-    border-radius: 999px;
-    background: #e2e8f0;
+    height: 7px;
+    border-radius: 4px;
+    background: var(--surface-elevated);
     overflow: hidden;
     display: flex;
   }
   .h2h-bar-home {
-    background: linear-gradient(90deg, #374df5, #06b6d4);
+    background: linear-gradient(90deg, #2563EB, #3B82F6);
     height: 100%;
   }
   .h2h-bar-away {
-    background: linear-gradient(90deg, #fb7185, #f43f5e);
+    background: linear-gradient(90deg, #FB7185, #EF4444);
     height: 100%;
   }
 </style>
@@ -31,7 +32,7 @@
 
 {% block content %}
 <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-  <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+  <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-secondary px-3">
     <i class="bi bi-arrow-left me-1"></i>Kembali ke Dashboard
   </a>
   <div class="btn-group btn-group-sm">
@@ -48,14 +49,14 @@
 <div class="hero-banner p-4 p-md-5 mb-4 text-center">
   <div class="position-relative" style="z-index: 1;">
     <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
-      <span class="badge rounded-pill bg-white bg-opacity-15 text-white px-3 py-2 d-inline-flex align-items-center gap-2">
+      <span class="badge bg-white bg-opacity-10 text-white px-3 py-2 d-inline-flex align-items-center gap-2" style="border-radius: 8px;">
         {{ entity_logo(match.tournament, match.tournament_logo, size=20) }}
         <span>{{ match.tournament }}</span>
       </span>
-      <span class="badge rounded-pill bg-white bg-opacity-10 text-white-50 px-3 py-2">
+      <span class="badge bg-white bg-opacity-10 text-white-50 px-3 py-2" style="border-radius: 8px;">
         <i class="bi bi-clock me-1"></i>{{ match.match_date }}
       </span>
-      <span class="badge rounded-pill {% if 'web' in match.source_mode %}text-bg-info{% else %}text-bg-success{% endif %} px-3 py-2">
+      <span class="badge {% if 'web' in match.source_mode %}text-bg-info{% else %}text-bg-success{% endif %} px-3 py-2" style="border-radius: 8px;">
         <i class="bi {% if 'web' in match.source_mode %}bi-globe2{% else %}bi-phone{% endif %} me-1"></i>
         {% if 'web' in match.source_mode %}Web URL{% else %}Aplikasi Mobile Android{% endif %}
       </span>
@@ -65,24 +66,24 @@
       <div class="col-4 d-flex flex-column flex-md-row align-items-center justify-content-end gap-3 text-center text-md-end">
         <div class="order-2 order-md-1">
           <h3 class="fw-bold mb-1 text-white">{{ match.home_team }}</h3>
-          <span class="badge rounded-pill px-3" style="background: var(--brand-primary); color: #fff;">Home</span>
+          <span class="badge px-3" style="background: var(--brand-primary); color: #fff; border-radius: 6px;">Home</span>
         </div>
         <div class="order-1 order-md-2">
-          {{ entity_logo(match.home_team, match.home_logo, size=58, dark_bg=True) }}
+          {{ entity_logo(match.home_team, match.home_logo, size=56, dark_bg=True) }}
         </div>
       </div>
       <div class="col-4">
-        <div class="d-inline-block px-4 py-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-20">
+        <div class="d-inline-block px-4 py-3 bg-white bg-opacity-10 border border-white border-opacity-15" style="border-radius: 12px;">
           <div class="scoreboard-num text-white">{{ match.home_score }} - {{ match.away_score }}</div>
         </div>
       </div>
       <div class="col-4 d-flex flex-column flex-md-row align-items-center justify-content-start gap-3 text-center text-md-start">
         <div>
-          {{ entity_logo(match.away_team, match.away_logo, size=58, dark_bg=True) }}
+          {{ entity_logo(match.away_team, match.away_logo, size=56, dark_bg=True) }}
         </div>
         <div>
           <h3 class="fw-bold mb-1 text-white">{{ match.away_team }}</h3>
-          <span class="badge rounded-pill bg-danger px-3">Away</span>
+          <span class="badge bg-danger px-3" style="border-radius: 6px;">Away</span>
         </div>
       </div>
     </div>
@@ -107,8 +108,8 @@
   <div class="col-lg-7">
     <div class="modern-card p-4 mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart-steps me-2" style="color: var(--brand-primary);"></i>Grafik Perbandingan Statistik</h5>
-        <span class="badge rounded-pill bg-light text-muted border px-3">Top 10 Metrik</span>
+        <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart-steps me-2" style="color: var(--brand-accent);"></i>Grafik Perbandingan Statistik</h5>
+        <span class="badge bg-light text-muted border px-3 py-1" style="border-radius: 6px;">Top 10 Metrik</span>
       </div>
       <canvas id="statsChart" height="150"></canvas>
     </div>
@@ -116,11 +117,11 @@
     <div class="modern-card p-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div class="d-flex align-items-center gap-2">
-          <h5 class="fw-bold mb-0"><i class="bi bi-table me-2" style="color: var(--brand-primary);"></i>Statistik Pertandingan</h5>
-          <span class="badge rounded-pill bg-primary-subtle text-primary font-mono px-3">{{ stats|length }} variabel</span>
+          <h5 class="fw-bold mb-0"><i class="bi bi-table me-2" style="color: var(--brand-accent);"></i>Statistik Pertandingan</h5>
+          <span class="badge bg-primary-subtle text-primary font-mono px-2 py-1" style="border-radius: 6px;">{{ stats|length }} variabel</span>
         </div>
         {% if stats %}
-        <input type="text" id="statSearchInput" class="form-control form-control-sm rounded-pill px-3" style="max-width: 195px;" placeholder="Cari statistik...">
+        <input type="text" id="statSearchInput" class="form-control form-control-sm px-3" style="max-width: 195px;" placeholder="Cari statistik...">
         {% endif %}
       </div>
 
@@ -129,9 +130,9 @@
         {% for s in stats %}
         <div class="stat-bar-row" data-home="{{ s.home_value }}" data-away="{{ s.away_value }}" data-name="{{ s.stat_name|lower }}">
           <div class="d-flex justify-content-between align-items-center mb-1">
-            <span class="font-mono fw-bold" style="color: var(--brand-primary);">{{ s.home_value }}</span>
+            <span class="font-mono fw-bold" style="color: #60A5FA;">{{ s.home_value }}</span>
             <span class="small fw-semibold text-secondary text-center px-2">{{ s.stat_name }}</span>
-            <span class="font-mono fw-bold text-danger">{{ s.away_value }}</span>
+            <span class="font-mono fw-bold" style="color: #FB7185;">{{ s.away_value }}</span>
           </div>
           <div class="h2h-bar-track">
             <div class="h2h-bar-home" style="width: 50%;"></div>
@@ -151,8 +152,7 @@
     <div class="modern-card p-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <h5 class="fw-bold mb-0">
-          <i class="bi bi-people-fill me-2" style="color: var(--brand-primary);"></i>Pemain &amp; Rating
-          (<span id="visiblePlayersCount">{{ players|length }}</span>)
+          <i class="bi bi-people-fill me-2" style="color: var(--brand-accent);"></i>Pemain &amp; Rating (<span id="visiblePlayersCount" class="font-mono">{{ players|length }}</span>)
         </h5>
         {% if players %}
         <div class="btn-group btn-group-sm" role="group">
@@ -164,13 +164,13 @@
       </div>
 
       {% if motm_player %}
-      <div class="p-3 rounded-4 mb-3 border border-warning d-flex justify-content-between align-items-center gap-2"
-           style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);">
+      <div class="p-3 mb-3 d-flex justify-content-between align-items-center gap-2"
+           style="border-radius: var(--radius-control); background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.4);">
         <div>
-          <div class="small fw-bold text-warning-emphasis mb-1">
+          <div class="small fw-bold text-warning mb-1">
             <i class="bi bi-trophy-fill me-1"></i>Man of the Match
           </div>
-          <div class="fw-bold">{{ motm_player.player_name }}</div>
+          <div class="fw-bold text-white">{{ motm_player.player_name }}</div>
           <div class="small text-muted">
             {% if motm_player.team_side == 'Home' %}{{ match.home_team }} (Home){% elif motm_player.team_side == 'Away' %}{{ match.away_team }} (Away){% else %}{{ motm_player.team_side }}{% endif %}
           </div>
@@ -182,15 +182,17 @@
       {% if avg_home_rating or avg_away_rating %}
       <div class="d-flex gap-2 mb-3">
         {% if avg_home_rating %}
-        <div class="flex-fill p-2 px-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+        <div class="flex-fill p-2 px-3 d-flex justify-content-between align-items-center"
+             style="background: var(--surface-soft); border: 1px solid var(--border-hairline); border-radius: var(--radius-control);">
           <span class="small text-muted">Rata-rata Home</span>
-          <span class="fw-bold font-mono" style="color: var(--brand-primary);">{{ "%.2f"|format(avg_home_rating) }}</span>
+          <span class="fw-bold font-mono" style="color: #60A5FA;">{{ "%.2f"|format(avg_home_rating) }}</span>
         </div>
         {% endif %}
         {% if avg_away_rating %}
-        <div class="flex-fill p-2 px-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+        <div class="flex-fill p-2 px-3 d-flex justify-content-between align-items-center"
+             style="background: var(--surface-soft); border: 1px solid var(--border-hairline); border-radius: var(--radius-control);">
           <span class="small text-muted">Rata-rata Away</span>
-          <span class="fw-bold font-mono text-danger">{{ "%.2f"|format(avg_away_rating) }}</span>
+          <span class="fw-bold font-mono" style="color: #FB7185;">{{ "%.2f"|format(avg_away_rating) }}</span>
         </div>
         {% endif %}
       </div>
@@ -198,8 +200,8 @@
 
       {% if players %}
       <div class="d-flex flex-wrap gap-2 mb-3">
-        <input type="text" id="playerSearchInput" class="form-control form-control-sm rounded-pill px-3 flex-grow-1" style="min-width: 140px;" placeholder="Cari nama pemain...">
-        <select id="playerSortSelect" class="form-select form-select-sm rounded-pill px-3" style="width: auto;">
+        <input type="text" id="playerSearchInput" class="form-control form-control-sm px-3 flex-grow-1" style="min-width: 140px;" placeholder="Cari nama pemain...">
+        <select id="playerSortSelect" class="form-select form-select-sm px-3" style="width: auto;">
           <option value="rating-desc">Rating Tertinggi</option>
           <option value="rating-asc">Rating Terendah</option>
           <option value="name-asc">Nama A → Z</option>
@@ -225,7 +227,7 @@
               <td class="fw-semibold">
                 {{ p.player_name }}
                 {% if is_motm %}
-                <span class="badge rounded-pill bg-warning text-dark ms-1" style="font-size: 0.65rem;">
+                <span class="badge bg-warning text-dark ms-1" style="font-size: 0.65rem; border-radius: 5px;">
                   <i class="bi bi-trophy-fill me-1"></i>MOTM
                 </span>
                 {% endif %}
@@ -291,23 +293,35 @@
           {
             label: {{ match.home_team | tojson }},
             data: chartItems.map(i => i.home),
-            backgroundColor: 'rgba(55, 77, 245, 0.88)',
-            borderRadius: 8
+            backgroundColor: 'rgba(59, 130, 246, 0.88)',
+            borderRadius: 6
           },
           {
             label: {{ match.away_team | tojson }},
             data: chartItems.map(i => i.away),
-            backgroundColor: 'rgba(244, 63, 94, 0.84)',
-            borderRadius: 8
+            backgroundColor: 'rgba(239, 68, 68, 0.84)',
+            borderRadius: 6
           }
         ]
       },
       options: {
         responsive: true,
-        plugins: { legend: { position: 'top' } },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { color: '#CBD5E1' }
+          }
+        },
         scales: {
-          x: { grid: { display: false } },
-          y: { beginAtZero: true, grid: { color: '#f1f5f9' } }
+          x: {
+            grid: { display: false },
+            ticks: { color: '#94A3B8' }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(255, 255, 255, 0.06)' },
+            ticks: { color: '#94A3B8' }
+          }
         }
       }
     });

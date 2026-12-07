@@ -67,13 +67,13 @@
 </div>
 
 <!-- Sorotan Pemain Terbaik Musim Ini -->
-<div class="modern-card p-4 mb-4" style="border-top: 4px solid #f59e0b;">
+<div class="modern-card p-4 mb-4" style="border-top: 3px solid #f59e0b;">
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <h5 class="fw-bold mb-0">
       <i class="bi bi-award-fill text-warning me-2"></i>Pemain Terbaik Musim Ini
       <span class="text-muted fw-normal small">(Rata-rata Rating Sofascore)</span>
     </h5>
-    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis px-3 py-2">
+    <span class="badge rounded-pill px-3 py-2" style="background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3);">
       <i class="bi bi-star-fill me-1"></i>MVP Musim {{ league.season }}
     </span>
   </div>
@@ -81,10 +81,10 @@
   <div class="row g-3">
     {% for bp in best_players %}
     <div class="col-md-4">
-      <div class="p-3 rounded-4 h-100 d-flex justify-content-between align-items-center {% if bp.rank == 1 %}border border-warning{% else %}bg-light border{% endif %}"
-           style="{% if bp.rank == 1 %}background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);{% endif %}">
+      <div class="p-3 h-100 d-flex justify-content-between align-items-center"
+           style="border-radius: var(--radius-control); {% if bp.rank == 1 %}background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.45);{% else %}background: var(--surface-soft); border: 1px solid var(--border-hairline);{% endif %}">
         <div>
-          <div class="small fw-bold mb-1 {% if bp.rank == 1 %}text-warning-emphasis{% else %}text-muted{% endif %}">
+          <div class="small fw-bold mb-1 {% if bp.rank == 1 %}text-warning{% else %}text-muted{% endif %}">
             {% if bp.rank == 1 %}<i class="bi bi-trophy-fill me-1"></i>#1 Pemain Terbaik{% else %}Peringkat #{{ bp.rank }}{% endif %}
           </div>
           <div class="fw-bold fs-6">{{ bp.player_name }}</div>
@@ -104,32 +104,33 @@
 
 <!-- 4 Kartu Top 3 Pemain -->
 {% set icon_map = {
-  'Top Scorer (Gol)': ('bi-bullseye', '#f43f5e', '#ffe4e6'),
-  'Top Assist': ('bi-stars', '#374df5', '#e0e7ff'),
-  'Gol Penalti': ('bi-crosshair', '#7c3aed', '#ede9fe'),
-  'Gol Tendangan Bebas': ('bi-lightning-charge-fill', '#059669', '#d1fae5')
+  'Top Scorer (Gol)': ('bi-bullseye', '#FB7185', 'rgba(244, 63, 94, 0.16)'),
+  'Top Assist': ('bi-stars', '#60A5FA', 'rgba(37, 99, 235, 0.2)'),
+  'Gol Penalti': ('bi-crosshair', '#A78BFA', 'rgba(139, 92, 246, 0.18)'),
+  'Gol Tendangan Bebas': ('bi-lightning-charge-fill', '#34D399', 'rgba(16, 185, 129, 0.18)')
 } %}
 <div class="row g-3 mb-4">
   {% for category_name, items in top_players_grouped.items() %}
-  {% set ic = icon_map.get(category_name, ('bi-bar-chart', '#374df5', '#e0e7ff')) %}
+  {% set ic = icon_map.get(category_name, ('bi-bar-chart', '#60A5FA', 'rgba(37, 99, 235, 0.2)')) %}
   <div class="col-md-6">
     <div class="modern-card p-3 p-md-4 h-100">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <div class="d-flex align-items-center gap-2">
           <span class="d-inline-flex align-items-center justify-content-center"
-                style="width: 38px; height: 38px; border-radius: 12px; background: {{ ic[2] }}; color: {{ ic[1] }};">
+                style="width: 36px; height: 36px; border-radius: var(--radius-control); background: {{ ic[2] }}; color: {{ ic[1] }}; border: 1px solid var(--border-hairline);">
             <i class="bi {{ ic[0] }}"></i>
           </span>
           <h6 class="fw-bold mb-0">{{ category_name }}</h6>
         </div>
-        <span class="badge rounded-pill bg-light text-secondary border px-3">Top 3</span>
+        <span class="badge bg-light text-secondary border px-2 py-1" style="border-radius: 6px;">Top 3</span>
       </div>
       {% if items %}
       <div class="d-flex flex-column gap-2">
         {% for p in items %}
-        <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-4 bg-light border border-light-subtle">
+        <div class="d-flex justify-content-between align-items-center p-2 px-3"
+             style="background: var(--surface-soft); border: 1px solid var(--border-hairline); border-radius: var(--radius-control);">
           <div class="d-flex align-items-center gap-3">
-            <span class="fw-bold font-mono {% if p.rank == 1 %}text-warning-emphasis{% else %}text-muted{% endif %}" style="width: 22px;">
+            <span class="fw-bold font-mono {% if p.rank == 1 %}text-warning{% else %}text-muted{% endif %}" style="width: 24px;">
               #{{ p.rank }}
             </span>
             <div>
@@ -155,8 +156,8 @@
 {% if standings %}
 <div class="modern-card p-4 mb-4">
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart-fill me-2" style="color: var(--brand-primary);"></i>Grafik Poin Klasemen ({{ league.league_name }})</h5>
-    <span class="badge rounded-pill bg-light text-muted border px-3">Berdasarkan Poin (PTS)</span>
+    <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart-fill me-2" style="color: var(--brand-accent);"></i>Grafik Poin Klasemen ({{ league.league_name }})</h5>
+    <span class="badge bg-light text-muted border px-3 py-1" style="border-radius: 6px;">Berdasarkan Poin (PTS)</span>
   </div>
   <canvas id="standingsChart" height="100"></canvas>
 </div>
@@ -165,14 +166,14 @@
 <!-- Tabel Klasemen -->
 <div class="modern-card p-4 mb-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h5 class="fw-bold mb-0"><i class="bi bi-list-ol me-2" style="color: var(--brand-primary);"></i>Tabel Klasemen ({{ standings|length }} Tim)</h5>
+    <h5 class="fw-bold mb-0"><i class="bi bi-list-ol me-2" style="color: var(--brand-accent);"></i>Tabel Klasemen ({{ standings|length }} Tim)</h5>
     <div class="d-flex flex-wrap align-items-center gap-3">
       {% if standings %}
-      <input type="text" id="standingsSearch" class="form-control form-control-sm rounded-pill px-3" style="max-width: 210px;" placeholder="Cari nama tim...">
+      <input type="text" id="standingsSearch" class="form-control form-control-sm px-3" style="max-width: 210px;" placeholder="Cari nama tim...">
       {% endif %}
       <div class="small text-muted d-flex gap-3">
-        <span><span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#374df5;"></span>Zona Top 4</span>
-        <span><span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#f43f5e;"></span>Zona Degradasi</span>
+        <span><span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#3B82F6;"></span>Zona Top 4</span>
+        <span><span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#EF4444;"></span>Zona Degradasi</span>
       </div>
     </div>
   </div>
@@ -195,7 +196,7 @@
       <tbody>
         {% for row in standings %}
         {% set total_teams = standings|length %}
-        <tr style="{% if row.rank <= 4 %}border-left: 4px solid #374df5;{% elif total_teams >= 16 and row.rank > total_teams - 3 %}border-left: 4px solid #f43f5e;{% else %}border-left: 4px solid transparent;{% endif %}">
+        <tr style="{% if row.rank <= 4 %}border-left: 3px solid #3B82F6;{% elif total_teams >= 16 and row.rank > total_teams - 3 %}border-left: 3px solid #EF4444;{% else %}border-left: 3px solid transparent;{% endif %}">
           <td class="text-center font-mono fw-bold">{{ row.rank }}</td>
           <td class="fw-semibold">
             <div class="d-flex align-items-center gap-2">
@@ -212,7 +213,7 @@
             {{ row.goal_diff }}
           </td>
           <td class="text-center">
-            <span class="badge rounded-pill font-mono px-3 py-1 fs-6" style="background: var(--brand-primary); color: #fff;">{{ row.points }}</span>
+            <span class="badge font-mono px-3 py-1 fs-6" style="background: var(--brand-primary); color: #fff; border-radius: 8px;">{{ row.points }}</span>
           </td>
         </tr>
         {% endfor %}
@@ -226,7 +227,7 @@
 
 <!-- Daftar Pertandingan Detail dari Liga Ini -->
 <div class="modern-card p-4">
-  <h5 class="fw-bold mb-3"><i class="bi bi-calendar-check me-2" style="color: var(--brand-primary);"></i>Pertandingan Detail dari Liga Ini ({{ matches|length }})</h5>
+  <h5 class="fw-bold mb-3"><i class="bi bi-calendar-check me-2" style="color: var(--brand-accent);"></i>Pertandingan Detail dari Liga Ini ({{ matches|length }})</h5>
   {% if matches %}
   <div class="table-responsive">
     <table class="table table-modern mb-0">
@@ -256,12 +257,12 @@
               </span>
             </div>
           </td>
-          <td class="text-center"><span class="badge rounded-pill bg-dark font-mono fs-6 px-3">{{ m.home_score }} - {{ m.away_score }}</span></td>
+          <td class="text-center"><span class="badge font-mono fs-6 px-3" style="background: var(--surface-elevated); border: 1px solid rgba(255,255,255,0.12); color: #F8FAFC; border-radius: 8px;">{{ m.home_score }} - {{ m.away_score }}</span></td>
           <td class="text-center"><span class="badge rounded-pill bg-success-subtle text-success font-mono">{{ m.stats_count }}</span></td>
           <td class="text-center"><span class="badge rounded-pill bg-info-subtle text-info-emphasis font-mono">{{ m.players_count }}</span></td>
           <td class="small text-muted">{{ m.match_date }}</td>
           <td class="text-end">
-            <a href="{{ url_for('match_detail', match_id=m.id) }}" class="btn btn-sm btn-primary rounded-pill px-3">
+            <a href="{{ url_for('match_detail', match_id=m.id) }}" class="btn btn-sm btn-primary px-3">
               <i class="bi bi-bar-chart me-1"></i>Statistik &amp; Rating
             </a>
           </td>
@@ -284,9 +285,9 @@
   const labels = standings.map(r => `${r.rank}. ${r.team_name}`);
   const points = standings.map(r => parseInt(r.points, 10) || 0);
   const colors = standings.map((r, i) => {
-    if (i < 4) return 'rgba(55, 77, 245, 0.88)';
-    if (standings.length >= 16 && i >= standings.length - 3) return 'rgba(244, 63, 94, 0.8)';
-    return 'rgba(100, 116, 139, 0.58)';
+    if (i < 4) return 'rgba(59, 130, 246, 0.88)';
+    if (standings.length >= 16 && i >= standings.length - 3) return 'rgba(239, 68, 68, 0.82)';
+    return 'rgba(148, 163, 184, 0.45)';
   });
 
   new Chart(document.getElementById('standingsChart'), {
@@ -297,7 +298,7 @@
         label: 'Poin Klasemen (PTS)',
         data: points,
         backgroundColor: colors,
-        borderRadius: 8,
+        borderRadius: 6,
         borderSkipped: false
       }]
     },
@@ -305,8 +306,15 @@
       responsive: true,
       plugins: { legend: { display: false } },
       scales: {
-        x: { grid: { display: false } },
-        y: { beginAtZero: true, grid: { color: '#f1f5f9' } }
+        x: {
+          grid: { display: false },
+          ticks: { color: '#94A3B8' }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(255, 255, 255, 0.06)' },
+          ticks: { color: '#94A3B8' }
+        }
       }
     }
   });
