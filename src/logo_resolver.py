@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+import time
 import unicodedata
 from typing import Any
 import urllib.parse
@@ -200,12 +201,15 @@ def _download_logo_to_static(
 
 
 def _fetch_json(url: str, timeout: int = 8) -> dict[str, Any] | None:
-    try:
-        req = urllib.request.Request(url, headers=REQUEST_HEADERS)
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except Exception:
-        return None
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=REQUEST_HEADERS)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception:
+            if attempt == 0:
+                time.sleep(0.5)
+    return None
 
 
 def _pick_best_espn_item(items: list[dict[str, Any]], query_key: str, want_women: bool = False) -> str:
