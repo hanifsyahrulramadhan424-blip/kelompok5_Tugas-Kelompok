@@ -334,6 +334,39 @@ def get_dashboard_summary() -> dict[str, int]:
     }
 
 
+def get_hall_of_fame(limit: int = 5) -> dict[str, list[dict[str, Any]]]:
+    limit = max(0, limit)
+    with get_connection() as conn:
+        top_rated_players = conn.execute(
+            """
+            SELECT p.player_name, p.rating, p.team_side, m.home_team, m.away_team,
+                   m.tournament, m.id AS match_id
+            FROM player_stats p
+            JOIN matches m ON m.id = p.match_id
+            WHERE CAST(REPLACE(p.rating, ',', '.') AS REAL) > 0
+            ORDER BY CAST(REPLACE(p.rating, ',', '.') AS REAL) DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+        top_scorers = conn.execute(
+            """
+            SELECT tp.player_name, tp.position, tp.stat_value, l.league_name,
+                   l.season, l.id AS league_id
+            FROM league_top_players tp
+            JOIN leagues l ON l.id = tp.league_id
+            WHERE tp.category LIKE '%Scorer%'
+            ORDER BY CAST(tp.stat_value AS INTEGER) DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+    return {
+        "top_rated_players": [dict(row) for row in top_rated_players],
+        "top_scorers": [dict(row) for row in top_scorers],
+    }
+
+
 def get_all_leagues() -> list[dict[str, Any]]:
     with get_connection() as conn:
         rows = conn.execute(
