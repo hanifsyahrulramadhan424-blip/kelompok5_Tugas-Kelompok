@@ -603,8 +603,25 @@
               <span class="badge rounded-pill text-bg-success"><i class="bi bi-phone me-1"></i>Mobile</span>
             {% endif %}
           </td>
-          <td><span class="badge rounded-pill bg-light text-dark border">{{ m.tournament }}</span></td>
-          <td class="fw-semibold">{{ m.home_team }} <span class="text-muted fw-normal">vs</span> {{ m.away_team }}</td>
+          <td>
+            <span class="badge rounded-pill bg-light text-dark border d-inline-flex align-items-center gap-1 py-1 px-2">
+              {{ entity_logo(m.tournament, m.tournament_logo, size=18) }}
+              <span>{{ m.tournament }}</span>
+            </span>
+          </td>
+          <td class="fw-semibold">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+              <span class="d-inline-flex align-items-center gap-1">
+                {{ entity_logo(m.home_team, m.home_logo, size=22) }}
+                <span>{{ m.home_team }}</span>
+              </span>
+              <span class="text-muted fw-normal small">vs</span>
+              <span class="d-inline-flex align-items-center gap-1">
+                {{ entity_logo(m.away_team, m.away_logo, size=22) }}
+                <span>{{ m.away_team }}</span>
+              </span>
+            </div>
+          </td>
           <td class="text-center"><span class="badge rounded-pill bg-dark font-mono fs-6 px-3">{{ m.home_score }} - {{ m.away_score }}</span></td>
           <td class="text-center"><span class="badge rounded-pill bg-success-subtle text-success font-mono">{{ m.stats_count }}</span></td>
           <td class="text-center"><span class="badge rounded-pill bg-info-subtle text-info-emphasis font-mono">{{ m.players_count }}</span></td>
