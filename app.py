@@ -341,6 +341,22 @@ def entity_accent(name: str) -> str:
     return _LOGO_PALETTE[val % len(_LOGO_PALETTE)]
 
 
+@app.template_global()
+def rating_class(val) -> str:
+    raw = str(val if val is not None else "").strip().replace(",", ".")
+    m = re.search(r"\d+(?:\.\d+)?", raw)
+    num = float(m.group(0)) if m else 0.0
+    if num >= 10.0:
+        return "rating-perfect"
+    if num >= 8.5:
+        return "rating-elite"
+    if num >= 7.0:
+        return "rating-great"
+    if num >= 6.0:
+        return "rating-avg"
+    return "rating-low"
+
+
 @app.route("/logos/refresh", methods=["POST"])
 @login_required
 def refresh_logos():
