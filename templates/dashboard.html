@@ -487,8 +487,12 @@
         <i class="bi bi-trophy-fill"></i>
       </span>
       <h5 class="fw-bold mb-0">Riwayat Data Liga &amp; Klasemen</h5>
+      <span id="leagueCountBadge" class="badge rounded-pill bg-light text-secondary border font-mono">{{ leagues|length }}/{{ leagues|length }}</span>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
+      <button type="button" id="resetLeagueFilters" class="btn btn-sm btn-outline-secondary rounded-pill px-3 d-none" title="Reset semua filter liga">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Filter
+      </button>
       <input type="search" id="leagueSearch" class="form-control form-control-sm search-pill-input" style="width: 210px;" placeholder="Cari liga...">
       <div class="btn-group btn-group-sm">
         <a href="{{ url_for('export_excel') }}" class="btn btn-success"><i class="bi bi-file-earmark-excel me-1"></i>Excel (.xlsx)</a>
@@ -592,8 +596,12 @@
         <i class="bi bi-dribbble"></i>
       </span>
       <h5 class="fw-bold mb-0">Riwayat Pertandingan Detail</h5>
+      <span id="matchCountBadge" class="badge rounded-pill bg-light text-secondary border font-mono">{{ matches|length }}/{{ matches|length }}</span>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
+      <button type="button" id="resetMatchFilters" class="btn btn-sm btn-outline-secondary rounded-pill px-3 d-none" title="Reset semua filter pertandingan">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Filter
+      </button>
       <input type="search" id="matchSearch" class="form-control form-control-sm search-pill-input" style="width: 210px;" placeholder="Cari tim / turnamen...">
       <div class="btn-group btn-group-sm">
         <a href="{{ url_for('export_csv', table_name='matches') }}" class="btn btn-outline-success"><i class="bi bi-download me-1"></i>Matches</a>
@@ -788,6 +796,8 @@
     const nameBtn = document.getElementById('leagueNameBtn');
     const nameMenu = document.getElementById('leagueNameMenu');
     const searchInput = document.getElementById('leagueSearch');
+    const countBadge = document.getElementById('leagueCountBadge');
+    const resetBtn = document.getElementById('resetLeagueFilters');
     if (!table) return;
 
     const tbody = table.querySelector('tbody');
@@ -830,6 +840,30 @@
           if (numCell) numCell.textContent = num++;
         }
       });
+
+      const shownCount = num - 1;
+      if (countBadge) countBadge.textContent = `${shownCount}/${originalRows.length}`;
+      const isFiltered = selectedSrc !== 'ALL' || sortMode !== 'default' || q.length > 0;
+      if (resetBtn) resetBtn.classList.toggle('d-none', !isFiltered);
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        selectedSrc = 'ALL';
+        sortMode = 'default';
+        if (searchInput) searchInput.value = '';
+        if (sourceMenu) {
+          sourceMenu.querySelectorAll('.dropdown-item[data-val]').forEach(i => {
+            i.classList.toggle('active', i.dataset.val === 'ALL');
+          });
+        }
+        if (nameMenu) {
+          nameMenu.querySelectorAll('.dropdown-item[data-sort]').forEach(i => {
+            i.classList.toggle('active', i.dataset.sort === 'default');
+          });
+        }
+        applyLeagueFilter();
+      });
     }
 
     bindHeaderFilterMenu(sourceMenu, sourceBtn, (val) => { selectedSrc = val; applyLeagueFilter(); });
@@ -846,6 +880,8 @@
     const matchNameBtn = document.getElementById('matchNameBtn');
     const matchNameMenu = document.getElementById('matchNameMenu');
     const topSearch = document.getElementById('matchSearch');
+    const countBadge = document.getElementById('matchCountBadge');
+    const resetBtn = document.getElementById('resetMatchFilters');
     if (!table) return;
 
     const tbody = table.querySelector('tbody');
@@ -901,6 +937,30 @@
           const numCell = row.querySelector('.row-num');
           if (numCell) numCell.textContent = shown;
         }
+      });
+
+      if (countBadge) countBadge.textContent = `${shown}/${originalRows.length}`;
+      const isFiltered = selectedSrc !== 'ALL' || sortMode !== 'default' || qTop.length > 0;
+      if (resetBtn) resetBtn.classList.toggle('d-none', !isFiltered);
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        selectedSrc = 'ALL';
+        sortMode = 'default';
+        if (topSearch) topSearch.value = '';
+        if (sourceMenu) {
+          sourceMenu.querySelectorAll('.dropdown-item[data-val]').forEach(i => {
+            i.classList.toggle('active', i.dataset.val === 'ALL');
+          });
+        }
+        [tourMenu, matchNameMenu].forEach(m => {
+          if (!m) return;
+          m.querySelectorAll('.dropdown-item[data-sort]').forEach(i => {
+            i.classList.toggle('active', i.dataset.sort === 'default');
+          });
+        });
+        applyMatchFilter();
       });
     }
 
