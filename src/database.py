@@ -229,6 +229,24 @@ def authenticate_user(username: str, password: str) -> dict[str, Any] | None:
     return None
 
 
+def change_user_password(user_id: int, old_password: str, new_password: str) -> tuple[bool, str]:
+    """Memverifikasi password lama dan memperbarui password user dengan hash baru."""
+    if len(new_password) < 4:
+        return False, "Password baru minimal 4 karakter."
+    with get_connection() as conn:
+        row = conn.execute("SELECT id, password_hash FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not row:
+            return False, "Akun tidak ditemukan."
+        if not check_password_hash(row["password_hash"], old_password):
+            return False, "Password lama tidak sesuai."
+        conn.execute(
+            "UPDATE users SET password_hash = ? WHERE id = ?",
+            (generate_password_hash(new_password), user_id),
+        )
+        conn.commit()
+    return True, "Password berhasil diperbarui."
+
+
 # --- Manajemen Data Pertandingan ---
 
 def save_scraped_match(

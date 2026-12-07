@@ -20,6 +20,7 @@ import pandas as pd
 from src.database import (
     authenticate_user,
     backfill_missing_logos,
+    change_user_password,
     create_user,
     delete_league,
     delete_match,
@@ -100,6 +101,21 @@ def logout():
     session.clear()
     flash("Anda berhasil logout.", "info")
     return redirect(url_for("login"))
+
+
+@app.route("/change-password", methods=["POST"])
+@login_required
+def change_password():
+    old_pw = request.form.get("old_password", "")
+    new_pw = request.form.get("new_password", "")
+    confirm_pw = request.form.get("confirm_password", "")
+    if new_pw != confirm_pw:
+        flash("Konfirmasi password baru tidak cocok.", "danger")
+        return redirect(request.referrer or url_for("dashboard"))
+
+    ok, msg = change_user_password(int(session["user_id"]), old_pw, new_pw)
+    flash(msg, "success" if ok else "danger")
+    return redirect(request.referrer or url_for("dashboard"))
 
 
 @app.route("/")

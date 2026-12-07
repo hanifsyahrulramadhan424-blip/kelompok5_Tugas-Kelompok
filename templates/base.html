@@ -546,6 +546,9 @@
           <span class="user-avatar">{{ (session.get('full_name') or 'A')[0]|upper }}</span>
           <span class="fw-medium">{{ session.get('full_name') }}</span>
         </span>
+        <button type="button" class="btn btn-nav-logout" data-bs-toggle="modal" data-bs-target="#changePasswordModal" title="Ganti Password">
+          <i class="bi bi-key me-1"></i><span class="d-none d-md-inline">Password</span>
+        </button>
         <a href="{{ url_for('logout') }}" class="btn btn-nav-logout">
           <i class="bi bi-box-arrow-right me-1"></i>Logout
         </a>
@@ -573,6 +576,42 @@
   </main>
 
   {% if session.get('user_id') %}
+  <!-- Modal Ganti Password -->
+  <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+        <form method="post" action="{{ url_for('change_password') }}">
+          <div class="modal-header border-0 pb-1">
+            <h5 class="modal-title fw-bold">
+              <i class="bi bi-shield-lock-fill me-2" style="color: var(--brand-primary);"></i>Ganti Password Akun
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body pt-2">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Password Lama</label>
+              <input type="password" name="old_password" class="form-control rounded-3" required placeholder="Masukkan password saat ini">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Password Baru</label>
+              <input type="password" name="new_password" class="form-control rounded-3" minlength="4" required placeholder="Minimal 4 karakter">
+            </div>
+            <div class="mb-1">
+              <label class="form-label small fw-semibold">Konfirmasi Password Baru</label>
+              <input type="password" name="confirm_password" class="form-control rounded-3" minlength="4" required placeholder="Ulangi password baru">
+            </div>
+          </div>
+          <div class="modal-footer border-0 pt-1">
+            <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4">
+              <i class="bi bi-check2-circle me-1"></i>Simpan Password
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <footer class="app-footer py-3">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
       <span>
