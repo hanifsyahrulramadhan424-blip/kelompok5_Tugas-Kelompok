@@ -1,0 +1,15 @@
+{% macro entity_logo(name, logo_url='', size=28, cls='', dark_bg=False) -%}
+<span class="entity-logo-box {% if dark_bg %}entity-logo-hero{% endif %} {{ cls }}"
+      style="width: {{ size }}px; height: {{ size }}px;">
+  {% if logo_url %}
+  <img src="{{ logo_url }}"
+       alt="{{ name }}"
+       loading="lazy"
+       onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+  {% endif %}
+  <span class="entity-logo-fallback"
+        style="display: {{ 'none' if logo_url else 'inline-flex' }}; background: {{ entity_accent(name) }}; font-size: {{ (size * 0.36)|round|int }}px;">
+    {{ entity_initials(name) }}
+  </span>
+</span>
+{%- endmacro %}
