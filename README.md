@@ -126,8 +126,7 @@ Buka browser dan akses:
 
 | No | Nama | NIM | Peran / Kontribusi |
 | :-: | :--- | :--- | :--- |
-| 1 | Hanif Syahrul | *(isi NIM)* | Backend Flask, Mobile & Web Scraper, Database SQLite, Export CSV, Filter Dashboard, MOTM, & Deploy Railway |
-| 2 | Afiq Purwantoro | *(isi NIM)* | Desain UI/UX Dashboard & Template Modern, Aset Visual, & Skrip Auto-Sync GitHub |
+| 1 | Hanif Syahrul | *2404010004* | Backend Flask, Mobile & Web Scraper, Database SQLite, Export CSV, Filter Dashboard, MOTM, & Deploy Railway |
+| 2 | Afiq Purwantoro | *2404010019* | Desain UI/UX Dashboard & Template Modern, Aset Visual, & Skrip Auto-Sync GitHub |
 | 3 | Salsabila Luthfia (`alsluthfia`) | *(isi NIM)* | Pengembangan Widget Hall of Fame (*Top 5 Rating Tertinggi* & *Top 5 Pencetak Gol*) di Dashboard |
-| 4 | *(Anggota 4)* | *(isi NIM)* | *(isi peran — silakan lengkapi melalui commit akun GitHub masing-masing)* |
-| 5 | *(Anggota 5)* | *(isi NIM)* | *(isi peran — silakan lengkapi melalui commit akun GitHub masing-masing)* |
+
