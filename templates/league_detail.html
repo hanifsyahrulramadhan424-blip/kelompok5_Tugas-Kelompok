@@ -197,7 +197,12 @@
         {% set total_teams = standings|length %}
         <tr style="{% if row.rank <= 4 %}border-left: 4px solid #374df5;{% elif total_teams >= 16 and row.rank > total_teams - 3 %}border-left: 4px solid #f43f5e;{% else %}border-left: 4px solid transparent;{% endif %}">
           <td class="text-center font-mono fw-bold">{{ row.rank }}</td>
-          <td class="fw-semibold">{{ row.team_name }}</td>
+          <td class="fw-semibold">
+            <div class="d-flex align-items-center gap-2">
+              {{ entity_logo(row.team_name, row.logo_url, size=26) }}
+              <span>{{ row.team_name }}</span>
+            </div>
+          </td>
           <td class="text-center font-mono">{{ row.played }}</td>
           <td class="text-center font-mono text-success fw-medium">{{ row.wins }}</td>
           <td class="text-center font-mono text-muted">{{ row.draws }}</td>
