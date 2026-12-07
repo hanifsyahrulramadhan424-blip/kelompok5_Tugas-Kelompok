@@ -175,7 +175,7 @@
             {% if motm_player.team_side == 'Home' %}{{ match.home_team }} (Home){% elif motm_player.team_side == 'Away' %}{{ match.away_team }} (Away){% else %}{{ motm_player.team_side }}{% endif %}
           </div>
         </div>
-        <span class="rating-pill rating-elite fs-5 px-3">{{ motm_player.rating }}</span>
+        <span class="rating-pill {{ rating_class(motm_player.rating) }} fs-5 px-3">{{ motm_player.rating }}</span>
       </div>
       {% endif %}
 
@@ -236,7 +236,7 @@
                 </span>
               </td>
               <td class="text-end">
-                <span class="rating-pill {% if r_num >= 8.0 %}rating-elite{% elif r_num >= 7.0 %}rating-great{% elif r_num >= 6.5 %}rating-good{% elif r_num >= 6.0 %}rating-avg{% else %}rating-low{% endif %}">
+                <span class="rating-pill {{ rating_class(p.rating) }}">
                   {{ p.rating }}
                 </span>
               </td>

@@ -381,8 +381,7 @@
             <span class="d-block fw-semibold">{{ p.player_name }}</span>
             <span class="d-block text-muted small">{{ p.home_team }} vs {{ p.away_team }} &bull; {{ p.tournament }}</span>
           </span>
-          {% set rating_num = p.rating | replace(',', '.') | float %}
-          <span class="rating-pill {{ 'rating-elite' if rating_num >= 8.0 else 'rating-great' }}">{{ p.rating }}</span>
+          <span class="rating-pill {{ rating_class(p.rating) }}">{{ p.rating }}</span>
         </a>
         {% endfor %}
       </div>
