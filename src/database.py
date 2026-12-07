@@ -324,7 +324,13 @@ def save_scraped_league(data: dict[str, Any], scraped_by: str = "admin") -> tupl
         )
         league_id = int(cur.lastrowid)
 
-        for row in data.get("standings", []):
+        standings_rows = data.get("standings", [])
+        prefetch_missing_logos(
+            conn,
+            [("team", r.get("team_name", "")) for r in standings_rows if not r.get("logo_url")],
+        )
+
+        for row in standings_rows:
             team_name = row.get("team_name", "-")
             team_logo = resolve_logo(
                 conn, team_name, entity_type="team", preferred_url=row.get("logo_url", "")
