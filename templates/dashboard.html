@@ -5,15 +5,14 @@
 {% block extra_css %}
 <style>
   .status-bar-card {
-    border-radius: 22px;
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(12px);
+    border-radius: var(--radius-card);
+    background: var(--surface);
   }
   .status-pill {
-    background: #f8faff;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 999px;
-    padding: 0.48rem 0.95rem;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-control);
+    padding: 0.45rem 0.85rem;
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
@@ -26,7 +25,8 @@
     font-weight: 700;
   }
   .kpi-value {
-    font-family: 'Space Grotesk', monospace;
+    font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+    font-variant-numeric: tabular-nums;
     font-size: 1.85rem;
     font-weight: 700;
     line-height: 1.05;
@@ -38,9 +38,9 @@
     gap: 0.35rem;
   }
   .th-filter-btn {
-    border: 1px solid rgba(15, 23, 42, 0.12);
-    background: #ffffff;
-    color: #64748b;
+    border: 1px solid var(--border-hairline);
+    background: var(--surface);
+    color: var(--text-muted);
     width: 24px;
     height: 24px;
     padding: 0;
@@ -53,144 +53,163 @@
     transition: all 0.15s ease;
   }
   .th-filter-btn:hover {
-    border-color: #374df5;
-    color: #374df5;
-    background: #eef2ff;
+    border-color: var(--brand-accent);
+    color: #93C5FD;
+    background: rgba(37, 99, 235, 0.15);
   }
   .th-filter-btn.active {
-    border-color: #374df5;
-    background: #374df5;
+    border-color: var(--brand-accent);
+    background: var(--brand-primary);
     color: #ffffff;
   }
   .th-filter-menu {
     min-width: 185px;
     max-height: 280px;
     overflow-y: auto;
-    border-radius: 12px;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     padding: 0.35rem;
     text-transform: none;
     letter-spacing: normal;
     font-weight: 500;
   }
   .th-filter-menu .dropdown-item {
-    border-radius: 8px;
+    border-radius: 6px;
     font-size: 0.84rem;
+    color: var(--text-secondary);
     padding: 0.4rem 0.65rem;
   }
+  .th-filter-menu .dropdown-item:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
   .th-filter-menu .dropdown-item.active {
-    background-color: #eef2ff;
-    color: #374df5;
+    background-color: rgba(37, 99, 235, 0.22);
+    color: #93C5FD;
     font-weight: 700;
   }
   .scraping-studio-card {
-    background: linear-gradient(135deg, #090e1a 0%, #141f3d 48%, #374df5 100%);
-    color: #fff;
-    border-radius: 28px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 22px 48px -14px rgba(17, 25, 44, 0.34);
+    background: linear-gradient(135deg, #111827 0%, #0F172A 60%, #172554 100%);
+    color: var(--text-main);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border-hairline);
+    box-shadow: none;
     position: relative;
     overflow: hidden;
   }
   .scraping-studio-card::before {
     content: "";
     position: absolute;
-    width: 340px;
-    height: 340px;
-    background: radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, transparent 70%);
-    top: -130px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, transparent 70%);
+    top: -120px;
     right: -70px;
     pointer-events: none;
   }
   .scraping-studio-card::after {
     content: "";
     position: absolute;
-    width: 260px;
-    height: 260px;
-    background: radial-gradient(circle, rgba(55, 77, 245, 0.34) 0%, transparent 70%);
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
     bottom: -110px;
     left: -60px;
     pointer-events: none;
   }
   .studio-icon-badge {
-    width: 50px;
-    height: 50px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #374df5 0%, #06b6d4 100%);
-    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-control);
+    background: rgba(37, 99, 235, 0.2);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #60A5FA;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.35rem;
-    box-shadow: 0 10px 24px rgba(55, 77, 245, 0.45);
+    font-size: 1.25rem;
     flex-shrink: 0;
   }
   .studio-glass-panel {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 22px;
+    background: rgba(11, 17, 32, 0.65);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-card);
   }
   .scraping-studio-card .form-label {
-    color: rgba(226, 232, 240, 0.92) !important;
+    color: var(--text-secondary) !important;
     font-size: 0.78rem !important;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
   }
   .scraping-studio-card .form-control,
   .scraping-studio-card .form-select {
-    background-color: rgba(255, 255, 255, 0.97);
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
-    color: #0b1120;
-    border-radius: 14px;
+    background-color: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-main);
+    border-radius: var(--radius-control);
   }
   .scraping-studio-card .form-control:focus,
   .scraping-studio-card .form-select:focus {
-    background-color: #ffffff;
-    border-color: #38bdf8;
-    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.3);
+    background-color: #0B1120;
+    border-color: var(--brand-accent);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28);
   }
   .btn-studio-scrape {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    border: none;
+    background: var(--brand-primary);
+    border: 1px solid rgba(59, 130, 246, 0.45);
     color: #fff;
     font-weight: 700;
-    border-radius: 14px;
-    box-shadow: 0 10px 22px -4px rgba(16, 185, 129, 0.48);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    border-radius: var(--radius-control);
+    box-shadow: none;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
   }
   .btn-studio-scrape:hover {
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    background: var(--brand-primary-hover);
+    border-color: var(--brand-accent);
     color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 14px 28px -4px rgba(16, 185, 129, 0.56);
   }
   .studio-hint-box {
-    background: rgba(9, 14, 26, 0.42);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #cbd5e1;
-    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    border-radius: var(--radius-control);
   }
   .studio-hint-box strong {
     color: #ffffff;
   }
   .studio-hint-box code {
-    color: #7dd3fc;
+    color: #60A5FA;
   }
   .section-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--border-hairline);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.05rem;
+    font-size: 1rem;
+  }
+  .hof-row {
+    background: var(--surface-soft);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-control);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .hof-row:hover {
+    border-color: rgba(59, 130, 246, 0.35);
+    background: rgba(37, 99, 235, 0.08);
+  }
+  .score-chip {
+    background: var(--surface-elevated);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #F8FAFC;
+    border-radius: var(--radius-control);
+    font-variant-numeric: tabular-nums;
   }
   .search-pill-input {
-    border-radius: 999px !important;
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    border-radius: var(--radius-control) !important;
   }
 </style>
 {% endblock %}
