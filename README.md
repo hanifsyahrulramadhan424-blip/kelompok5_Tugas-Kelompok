@@ -130,3 +130,5 @@ Buka browser dan akses:
 | 2 | Afiq Purwantoro | *2404010019* | Desain UI/UX Dashboard & Template Modern, Aset Visual, & Skrip Auto-Sync GitHub |
 | 3 | Salsabila Luthfia (`alsluthfia`) | *2504010038* | Pengembangan Widget Hall of Fame (*Top 5 Rating Tertinggi* & *Top 5 Pencetak Gol*) di Dashboard |
 
+Note:
+Goods, belajar lagi dockernya.
